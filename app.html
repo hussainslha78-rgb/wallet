@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><!-- المحفظة v23.95 · الفتح السريع — الملف ده بيتعمل لوحده من WebApp.html -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><!-- المحفظة v23.96 · الفتح السريع — الملف ده بيتعمل لوحده من WebApp.html -->
 <script src="config.js"></script>
 <script>
 /* المحفظة — الفتح السريع (v23.81): الواجهة شغالة من صفحة الموبايل نفسها، والكلام مع Apps Script بقى طلبات POST للباب الجديد
@@ -1077,6 +1077,7 @@ function guard(btn,fn,args,cb){
     /* ✔ v23.54: مسح مصروف متقسّم — «تمسح نصيب الناس معاه؟» (الكل · نصيبي بس · رجوع) */
     if(r.code==='SPLIT_DEL'){splitDelAsk(r.msg,function(ch){var a2=args.slice(0,3);while(a2.length<3)a2.push(false);a2[3]={shares:ch};guard(btn,fn,a2,cb);});return;}
     if(r.code==='PRICE_CHECK'&&!tradeCall._busy){priceCheckModal(r,function(){toast('صحّح الكمية والسعر في الفورم',1);},function(){var a2=args.slice();for(var i=0;i<a2.length;i++)if(a2[i]&&typeof a2[i]==='object'){a2[i].force=true;break;}guard(btn,fn,a2,cb);});return;}
+    if(r.code&&window.GCODE&&GCODE[r.code]){GCODE[r.code](r,btn,fn,args,cb);return;}   /* ✔ v23.96 */
     if(r.ok===false){toast(r.msg||'خطأ',1);return;}if(r.state)S=r.state;else if(r.categories&&r.catsOnly){S.categories=r.categories;if(r.catOrphans)S.catOrphans=r.catOrphans;S.catTop=r.catTop||null;}if(r.msg)toast(r.msg);
     /* ✔ v23.54: الأرقام الجديدة وصلت والـ callback مارسمش الصفحة اللي قدامك → تترسم هي (الحذف من كشف الحساب كان بيسيب الرئيسية بالرصيد القديم،
        وتعديل السلفة والترتيب نفس الحكاية) · الإعدادات لأ عشان أي حاجة مكتوبة في خاناتها ماتتمسحش · النوافذ المفتوحة مابتتقفلش */
@@ -1106,7 +1107,7 @@ function askConfirm(msg,onYes){
   document.getElementById('acYes').onclick=function(){back();onYes();};
 }
 function refresh(spin){if(spin){var i=document.getElementById('hdIc');i.style.display='inline-block';i.style.animation='sp .8s linear infinite';}call(spin?'forceRefresh':'getState',[],function(r){document.getElementById('hdIc').style.animation='';if(r&&r.ok!==false){S=r;renderAll();}},{keep:1});}
-var UI_VER='v23.95';   /* ✔ لازم تبقى زي ENGINE_VER في Engine.gs */
+var UI_VER='v23.96';   /* ✔ لازم تبقى زي ENGINE_VER في Engine.gs */
 /* ✔ v23.55: نقط الإضافات — كل جزء جديد بيسجّل نفسه في مكانه من غير ما يلمس الدوال الكبيرة:
    hxReg('home.top',fn) + HX('home.top',d) = HTML · tiReg(fn(d,it)) = بنود «محتاج منك النهاردة» · onRender(fn) = بعد كل رسم للصفحة */
 var HXR={},TIX=[],ONR=[];function hxReg(slot,fn){(HXR[slot]=HXR[slot]||[]).push(fn);}function tiReg(fn){TIX.push(fn);}function onRender(fn){ONR.push(fn);}
@@ -2630,7 +2631,7 @@ function rOb(){var o=S.oblig,nw=S.netWorth||{},T=S.totals||{},gl=S.goals||[],h='
   if(OBT==='cards'){h+=cardsTabHtml();}
   else if(OBT==='inst'){var act=o.credits.filter(function(c){return c.status==='جاري';});h+='<div class="stats c3"><div class="st"><div class="l">أصل باقي</div><div class="v">'+f2(o.onCards+o.totalCredit)+'</div></div><div class="st"><div class="l">شهري</div><div class="v">'+f2(S.totals.monthlyInstallments)+'</div></div><div class="st"><div class="l">فوايد باقية</div><div class="v exp">'+f2(o.totalInterest)+'</div></div></div><div class="obb"><button class="btn gh" onclick="openCredit()">➕ تقسيط جديد</button><button class="btn gh" onclick="openCreditOld()">⏮ تقسيط شغّال من قبل</button></div>';
     /* ✔ v23.54: «⬇️ نزّل القسط» مش بيظهر قبل أول قسط (كان بينزّل القسط الأول قبل ميعاده بشهر) */
-    act.forEach(function(c){h+='<div class="card"><div class="ct"><span>'+esc(c.label||c.name)+'</span><span class="mini">'+c.paid+'/'+c.count+(c.prepaid?' · ⏮ '+c.prepaid+' قبل التطبيق':'')+'</span></div><div class="prog"><i style="width:'+c.pct+'%"></i></div><div class="mini">'+esc(c.card||'كاش')+' · قسط '+f2(c.monthly)+' · أصل باقي '+f2(c.outstanding)+(c.nextInterest>0?' · فايدة الجاي '+f2(c.nextInterest):'')+' · استحقاق '+dshort(c.nextDueDate)+(c.chargedThisMonth?' ✓ نزل الشهر ده':'')+'</div>'+credShortHtml(c)+w92PlanHtml(c)+'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+(c.card?(c.chargedThisMonth||(c.firstDue&&c.firstDue>today())?'':'<button class="btn sm" onclick="confirmDo(\'تنزيل القسط على الكارت دلوقتي؟\',\'chargeInstallment\',['+c.row+',\''+ejs(c.name)+'\',today()])">⬇️ نزّل القسط</button>')+'<button class="btn sm gh" onclick="pickAcc(\'سداد قيمة القسط من؟\',function(a){guard(null,\'payCreditInstallment\',['+c.row+',\''+ejs(c.name)+'\',a]);},1)">💰 سداد</button>':'<button class="btn sm" onclick="pickAcc(\'تدفع من؟\',function(a){guard(null,\'payCreditInstallment\',['+c.row+',\''+ejs(c.name)+'\',a]);},1)">تسجيل دفع قسط</button>')+'<button class="btn sm gh" onclick="openCredEdit('+c.row+')">✏️ تعديل</button><button class="btn sm gh" onclick="openCredPre('+c.row+')">⏮ قبل التطبيق</button><button class="btn sm gh" onclick="openAmort(\''+ejs(c.name)+'\')">📋 جدول</button>'+(c.card?'<button class="btn sm gh" onclick="w92Share('+c.row+')">👥 '+(c.sh?'الشريك':'فيها شريك؟')+'</button>':'')+'<button class="btn sm gh" style="color:var(--red)" onclick="confirmDo(\'حذف الخطة؟'+(c.sh?' ونصيب '+ejs(c.sh.p)+' منها هيتشال':'')+'\',\'deleteCredit\',['+c.row+',\''+ejs(c.name)+'\'])">×</button></div></div>';});
+    act.forEach(function(c){h+='<div class="card"><div class="ct"><span>'+esc(c.label||c.name)+'</span><span class="mini">'+c.paid+'/'+c.count+(c.prepaid?' · ⏮ '+c.prepaid+' قبل التطبيق':'')+'</span></div><div class="prog"><i style="width:'+c.pct+'%"></i></div><div class="mini">'+esc(c.card||'كاش')+' · قسط '+f2(c.monthly)+' · أصل باقي '+f2(c.outstanding)+(c.nextInterest>0?' · فايدة الجاي '+f2(c.nextInterest):'')+' · استحقاق '+dshort(c.nextDueDate)+(c.chargedThisMonth?' ✓ نزل الشهر ده':'')+'</div>'+credShortHtml(c)+w92PlanHtml(c)+'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+(c.card?(c.chargedThisMonth||(c.firstDue&&c.firstDue>today())?'':'<button class="btn sm" onclick="confirmDo(\'تنزيل القسط على الكارت دلوقتي؟\',\'chargeInstallment\',['+c.row+',\''+ejs(c.name)+'\',today()])">⬇️ نزّل القسط</button>')+'<button class="btn sm gh" onclick="pickAcc(\'سداد قيمة القسط من؟\',function(a){guard(null,\'payCreditInstallment\',['+c.row+',\''+ejs(c.name)+'\',a]);},1)">💰 سداد</button>':'<button class="btn sm" onclick="pickAcc(\'تدفع من؟\',function(a){guard(null,\'payCreditInstallment\',['+c.row+',\''+ejs(c.name)+'\',a]);},1)">تسجيل دفع قسط</button>')+'<button class="btn sm gh" onclick="openCredEdit('+c.row+')">✏️ تعديل</button><button class="btn sm gh" onclick="openCredPre('+c.row+')">⏮ قبل التطبيق</button><button class="btn sm gh" onclick="openAmort(\''+ejs(c.name)+'\')">📋 جدول</button>'+(c.card?'<button class="btn sm gh" onclick="w92Share('+c.row+')">👥 '+(c.sh?'المقسوم معاهم':'مقسومة مع حد؟')+'</button>':'')+'<button class="btn sm gh" style="color:var(--red)" onclick="confirmDo(\'حذف الخطة؟'+(c.sh?' ونصيب '+ejs(c.sh.p)+' منها هيتشال':'')+'\',\'deleteCredit\',['+c.row+',\''+ejs(c.name)+'\'])">×</button></div></div>';});
     var done=o.credits.filter(function(c){return c.status!=='جاري';});if(done.length)h+='<div class="card"><div class="ct">مسددة</div>'+done.map(function(c){return '<div class="item"><div class="ico">✅</div><div class="info"><div class="n">'+esc(c.label||c.name)+'</div><div class="m">'+f2(c.total)+' · '+c.count+' قسط × '+f2(c.monthly)+'</div></div><button class="btn sm gh" onclick="openCredEdit('+c.row+')">✏️</button><button class="btn sm gh" onclick="confirmDo(\'حذف؟\',\'deleteCredit\',['+c.row+',\''+ejs(c.name)+'\'])">×</button></div>'+credShortHtml(c);}).join('')+'</div>';}
   else if(OBT==='lnOn'||OBT==='lnTo'||OBT==='loans'){h+=loansTabHtml(o,OBT==='lnTo'?'عليه':'عليا');}
   else if(OBT==='gam'){h+=gamTabHtml(o);}
@@ -5037,9 +5038,9 @@ function spxMine(){return Math.round((SPX.amt-SPX.L.reduce(function(s,p){return 
 function spxDraw(){if(!SPX)return;if(SPX.eq)spxEq();var l=document.getElementById('spxL'),s=document.getElementById('spxS');if(!l)return;
  l.innerHTML=SPX.L.map(function(p,i){return '<div class="spl"><span class="nm">'+esc(p.person)+'</span><input type="text" inputmode="decimal" data-num="1" autocomplete="off" value="'+(p.amount||'')+'" oninput="SPX.eq=false;SPX.L['+i+'].amount=+numFix(this.value)||0;spxSum()"><button onclick="SPX.L.splice('+i+',1);SPX.eq=true;spxDraw()" aria-label="شيل">×</button></div>';}).join('')+
   (SPX.L.length>1&&!SPX.eq?'<button class="btn sm gh" style="margin-top:4px" onclick="SPX.eq=true;spxDraw()">بالتساوي</button>':'');spxSum();}
-function spxSum(){var s=document.getElementById('spxS');if(!s)return;var m=spxMine();s.innerHTML=!SPX.L.length?'لأ':m<0?'<span style="color:var(--red)">نصيبهم أكبر من المبلغ</span>':'نصيبك <b>'+f(m)+'</b>';}
+function spxSum(){var s=document.getElementById('spxS');if(!s)return;var m=spxMine();s.innerHTML=!SPX.L.length?'لأ':m<0?'<span style="color:var(--red)">نصيبهم أكبر من المبلغ</span>':m<=0.009?'كلها عليهم (اشتريتها ليهم)':'نصيبك <b>'+f(m)+'</b>';}
 function spxVal(){if(!SPX||!SPX.L.length)return null;var L=SPX.L.filter(function(p){return +p.amount>0;}).map(function(p){return {person:p.person,amount:+p.amount};});if(!L.length)return null;
- var m=spxMine();if(m<-0.009){toast('نصيبهم أكبر من المبلغ',1);return false;}if(m<=0.009){toast('المبلغ كله على الناس — اختار «اشتريتها لحد»',1);return false;}return L;}
+ var m=spxMine();if(m<-0.009){toast('نصيبهم أكبر من المبلغ',1);return false;}return L;}
 /* من تفاصيل مصروف متسجل */
 function openSplitTxn(row,sig,amt,lbl){openM('<div class="mh"><h3>👥 قسّم '+f(amt)+'</h3><button class="x" onclick="closeM()">×</button></div><div class="mini" style="margin-bottom:8px">'+esc(lbl||'')+' — المعاملة نفسها هتبقى نصيبك، ونصيب كل واحد هيتسجل عليه في «ليا عند الناس». مفيش فلوس هتتخصم تاني.</div>'+spxHtml(amt)+
   '<button class="btn" onclick="var L=spxVal();if(L===false)return;if(!L){toast(\'ضيف حد\',1);return;}guard(this,\'splitTxn\',['+row+',\''+ejs(sig)+'\',L],function(){closeM();if(PAGE===\'txn\')rTxn();else renderAll();})">قسّمها</button>');spxInit();}
@@ -5048,7 +5049,7 @@ function openSplitTxn(row,sig,amt,lbl){openM('<div class="mh"><h3>👥 قسّم 
    لو كان بالتساوي وزوّدت حد: بيتقسم بالتساوي تاني · لو أرقام بإيدك: الجديد بيبدأ فاضي تكتب نصيبه */
 document.head.insertAdjacentHTML('beforeend','<style>.c72r .nm small{display:block;font-size:11.5px;font-weight:400;color:var(--txt2);margin-top:2px}.c72r .nm i{font-style:normal;font-size:11px;font-weight:600;color:var(--acc);margin-inline-start:6px}.c72r button[disabled]{opacity:.7;cursor:default;font-size:13px}.c72r.lo input{border-color:var(--red)}.c72e{padding:8px 0;font-size:13px;color:var(--txt2)}</style>');
 var SPE=null;
-function c72Btn(t,i,LQ){return t&&t.type==='مصروف'&&!t.pre&&!/^مقسّطة/.test(String(t.state||''))&&/متقسّم: نصيبك/.test(String(t.notes||''))?'<button class="btn gh" style="margin-top:10px" onclick="closeM();openSplitEdit('+i+','+LQ+')">👥 عدّل التقسيم</button>':'';}
+function c72Btn(t,i,LQ){return t&&t.type==='مصروف'&&!t.pre&&/متقسّم: نصيبك/.test(String(t.notes||''))?'<button class="btn gh" style="margin-top:10px" onclick="closeM();openSplitEdit('+i+','+LQ+')">👥 عدّل التقسيم</button>':'';}
 function openSplitEdit(i,lk){var t=txL(lk)[i];if(!t)return;
  var L=(t.shares||[]).map(function(p){var a=+p.amount||0;return {person:p.person,amount:a,was:a,paid:+p.paid||0,min:+p.min||0};}),tot=Math.round((+t.amount+L.reduce(function(n,p){return n+p.amount;},0))*100)/100;
  SPE={row:t.row,sig:t.sig,tot:tot,L:L,base:{tot:tot,ppl:L.map(function(p){return p.person;})}};
@@ -5068,8 +5069,8 @@ function speDraw(){if(!SPE)return;var l=document.getElementById('speL');if(!l)re
  var k=document.getElementById('speK');if(k){var kn=lnNames().filter(function(n){return !SPE.L.some(function(p){return p.person===n;});}).slice(0,8);k.innerHTML=kn.map(function(n){return '<span role="button" tabindex="0" onclick="speAdd(\''+ejs(n)+'\')">＋ '+esc(n)+'</span>';}).join('');k.style.display=kn.length?'':'none';}
  speSum();}
 function speSum(inp){if(!SPE)return;var s=document.getElementById('speS'),b=document.getElementById('speB');if(!s)return;var m=speMine(),bad=m<-0.009,zero=!bad&&SPE.L.length&&m<=0.009;
- s.className='spl-s'+(bad||zero?' bad':'');
- s.innerHTML=bad?'<span>نصيبهم أكبر من اللي اتدفع بـ</span><b>'+f(-m)+'</b>':zero?'<span>كده مفيش نصيب ليك</span><b>0</b>':'<span>'+(SPE.L.length?'نصيبك انت':'المصروف كله عليك')+'</span><b>'+f(m)+'</b>';
+ s.className='spl-s'+(bad?' bad':'');
+ s.innerHTML=bad?'<span>نصيبهم أكبر من اللي اتدفع بـ</span><b>'+f(-m)+'</b>':zero?'<span>كلها عليهم (اشتريتها ليهم)</span><b>0</b>':'<span>'+(SPE.L.length?'نصيبك انت':'المصروف كله عليك')+'</span><b>'+f(m)+'</b>';
  if(inp&&inp.parentNode){var i=[].indexOf.call(document.querySelectorAll('#speL .c72r'),inp.parentNode),p=SPE.L[i];if(p)inp.parentNode.classList.toggle('lo',p.min>0.009&&(+p.amount||0)<p.min-0.009);}
  if(b)b.textContent=SPE.L.length?'حفظ التقسيم':'شيل التقسيم';}
 function speIsEq(){var L=SPE.L;if(!L.length)return true;var a=+L[0].amount||0,m=speMine();return a>0&&L.every(function(p){return Math.abs((+p.amount||0)-a)<0.011;})&&Math.abs(m-a)<=0.01*(L.length+1);}
@@ -5081,7 +5082,7 @@ function speAdd(n){var e=document.getElementById('speN');n=String(n||(e&&e.value
 function speSave(btn){var L=[],low='';
  SPE.L.forEach(function(p){var a=Math.round((+p.amount||0)*100)/100;if(p.min>0.009&&a<p.min-0.009&&!low)low='نصيب '+p.person+' مايقلّش عن '+f(p.min)+(p.paid>0.009?' — رجّعلك '+f(p.paid):'');if(a>0.009)L.push({person:p.person,amount:a});});
  if(low){toast(low,1);return;}var m=speMine();
- if(m<-0.009){toast('نصيبهم أكبر من اللي اتدفع',1);return;}if(L.length&&m<=0.009){toast('لازم يفضل ليك نصيب',1);return;}
+ if(m<-0.009){toast('نصيبهم أكبر من اللي اتدفع',1);return;}
  guard(btn,'editSplit',[SPE.row,SPE.sig,L,SPE.base],function(){closeM();if(PAGE==='txn')rTxn();else renderAll();});}
 /* (C72 END) */
 /* (C73 BEGIN) ✔ v23.73: تطبيق الموبايل — الكلام مع صفحة GitHub («رابط تطبيق الموبايل» بس)
@@ -5257,7 +5258,7 @@ function x64Take(st){if(!st||st.ok===false)return false;if(S&&st.sv!=null&&S.sv!
 function x64Got(j,r,w0){if(r==null){X64.run=null;x64Rm(j);if(j.mode!=='modal'&&j.mode!=='quick'&&!x64Busy(j)&&PAGE!=='set')render(PAGE);x64Pill();x64Pump();return;}   /* السيرفر رد من غير بيانات = خلصت (زي الأول: من غير رسالة) */
   x64Full(r,function(r){X64.run=null;
   if(!r){x64Fail(j);return;}
-  if(r.code==='CONFIRM'||r.code==='SPLIT_DEL'||r.code==='PRICE_CHECK'){j.st='ask';j.r=r;x64Pill();if(!x64Busy(j))x64Resolve(j);x64Pump();return;}
+  if(r.code==='CONFIRM'||r.code==='SPLIT_DEL'||r.code==='PRICE_CHECK'||r.code&&window.GCODE&&GCODE[r.code]){j.st='ask';j.r=r;x64Pill();if(!x64Busy(j))x64Resolve(j);x64Pump();return;}
   if(r.ok===false){j.st='err';j.r=r;if(r.state)x64Take(r.state);x64Pill();if(!x64Busy(j))x64Resolve(j);x64Pump();return;}
   x64Rm(j);var took=r.state?x64Take(r.state):false;
   if(!r.state&&r.categories&&r.catsOnly){S.categories=r.categories;if(r.catOrphans)S.catOrphans=r.catOrphans;S.catTop=r.catTop||null;}
@@ -5277,6 +5278,7 @@ function x64Resolve(j){var r=j.r||{};x64Rm(j);x64Back(j);x64Pill();
   if(r.code==='CONFIRM'){askConfirm(r.msg,function(){again(x64Force(j.args));});return;}
   if(r.code==='SPLIT_DEL'){splitDelAsk(r.msg,function(ch){var a2=j.args.slice(0,3);while(a2.length<3)a2.push(false);a2[3]={shares:ch};again(a2);});return;}
   if(r.code==='PRICE_CHECK'){priceCheckModal(r,function(){toast('صحّح الكمية والسعر في الفورم',1);},function(){var a2=j.args.slice();for(var i=0;i<a2.length;i++)if(a2[i]&&typeof a2[i]==='object'){a2[i].force=true;break;}again(a2);});return;}
+  if(r.code&&window.GCODE&&GCODE[r.code]){GCODE[r.code](r,j.btn,j.fn,j.args,j.cb);return;}   /* ✔ v23.96 */
   toast(r.msg||'خطأ',1);if(r.state)renderAll();}
 function x64Drop(j){x64Rm(j);if(j.st==='net'||j.st==='err'||j.st==='ask'){if(!x64MOpen()&&!x64QOpen())x64Back(j);}x64Pill();x64Pump();}
 /* كتابات call() (من غير guard) — الشريط بدل «لحظة…» اللي بيقفل الشاشة */
@@ -5845,73 +5847,83 @@ var W91L=null;
 document.head.insertAdjacentHTML('beforeend','<style>.w90-c.to{background:var(--pri-bg);border:1.5px solid var(--pri);color:var(--pri)}.w91-pv{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--pri-bg);font-size:13px;line-height:1.7;unicode-bidi:plaintext;text-align:right}'+
   '.w91-t{padding:12px 0;border-top:1px solid var(--sep)}.w91-t:first-child{border-top:none;padding-top:2px}.w91-th{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.w91-smp{margin:6px 0 8px;font-size:12.5px;line-height:1.7;color:var(--txt2);unicode-bidi:plaintext;text-align:right;overflow-wrap:anywhere}.w91-t .row2{gap:6px}</style>');
 /* (W90 END) */
-/* (W92 BEGIN) ✔ v23.92: «👥 تقسيط مشترك» — تقسيط على الكارت فيه حاجات لحد تاني بيسدد نصيبه أقساط */
+/* (W92 BEGIN) ✔ v23.92 + v23.96: «👥 تقسيط مشترك» — كذا شخص · نصيبك وقسطك ظاهرين · بالمبالغ (والحاجات اختياري) · كله عليهم (اشتريتها ليهم) */
 document.head.insertAdjacentHTML('beforeend','<style>'+
-'.w92-it{display:grid;grid-template-columns:1fr 96px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--sep)}.w92-it:first-child{border-top:none}.w92-it input{width:100%;min-width:0}'+
-'.w92-who{grid-column:1/-1;display:flex;gap:6px;align-items:center}.w92-who button{flex:1;padding:7px 6px;border-radius:10px;border:1.5px solid var(--fb);background:var(--field);color:var(--txt);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
-'.w92-who button.on{border-color:var(--pri);background:var(--pri-bg);color:var(--pri)}.w92-who .x{flex:0 0 34px;color:var(--txt2)}'+
+'.w92-pl{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--pri-bg);font-size:12.5px;line-height:1.7}.w92-pl .due{color:var(--amber);font-weight:800}.w92-pl .late{color:var(--red);font-weight:800}.w92-pl .pr{padding-top:6px;margin-top:6px;border-top:1px solid var(--sep)}.w92-pl .pr .btn{width:auto;margin-top:4px}'+
+'.w92-sum{padding:10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--fb);font-size:13px;line-height:1.8;margin:10px 0}.w92-sum b{font-weight:800}.w92-sum .bad{color:var(--red);font-weight:700}'+
+'.w92-who{display:flex;gap:6px;align-items:center}.w92-who button{flex:1;padding:7px 6px;border-radius:10px;border:1.5px solid var(--fb);background:var(--field);color:var(--txt);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.w92-who button.on{border-color:var(--pri);background:var(--pri-bg);color:var(--pri)}'+
 '#w92Ch{flex-wrap:wrap}#w92Ch button{white-space:normal;flex:1 1 140px;line-height:1.5}#w92Ch button[data-i=""]{flex:0 0 64px}'+
-'.w92-sum{padding:10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--fb);font-size:13px;line-height:1.8;margin:10px 0}.w92-sum b{font-weight:800}'+
-'.w92-pl{margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--pri-bg);font-size:12.5px;line-height:1.7}.w92-pl .due{color:var(--amber);font-weight:800}.w92-pl .late{color:var(--red);font-weight:800}'+
-'.w92-sch{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.w92-sch td{padding:6px 4px;border-top:1px solid var(--sep)}.w92-sch td:last-child{text-align:left}'+
+'.w96p{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--sep)}.w96p input{min-width:0}.w96p .nm{flex:1}.w96p .am{width:104px;flex:none;text-align:left;direction:ltr}.w96p button{flex:none;border:0;background:var(--field);color:var(--txt2);width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer}.w96p small{display:block;font-size:11.5px;color:var(--txt2)}'+
+'.w96i{display:grid;grid-template-columns:1fr 92px;gap:6px;padding:8px 0;border-top:1px solid var(--sep)}.w96i:first-child{border-top:none}.w96i input{min-width:0}.w96i .ow{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.w96i .ow button{padding:5px 10px;border-radius:999px;border:1.5px solid var(--fb);background:var(--field);color:var(--txt);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}.w96i .ow button.on{border-color:var(--pri);background:var(--pri-bg);color:var(--pri)}'+
 '</style>');
 function w92Cred(row){return ((S.oblig||{}).credits||[]).filter(function(c){return c.row===row;})[0]||null;}
 function w92ById(id){return ((S.oblig||{}).credits||[]).filter(function(c){return c.name===id;})[0]||null;}
-/* سطر الشريك في كارت الخطة */
-function w92PlanHtml(c){if(!c||!c.sh)return '';var s=c.sh;return '<div class="w92-pl">👥 <b>'+esc(s.p)+'</b> · نصيبه '+fx(s.pp)+' ('+s.pct+'%) · قسطه ≈ '+fx(s.mp)+'<br>'+
-  (s.due>0.5?'<span class="'+(s.late>=2?'late':'due')+'">عليه دلوقتي '+fx(s.due)+(s.late>=2?' — متأخر '+s.late+' أقساط':'')+'</span> · ':'✓ مش متأخر · ')+'دفع '+fx(s.paid)+' · فاضل عليه ≈ '+fx(s.left)+
-  (s.due>0.5?'<div style="margin-top:6px"><button class="btn sm" onclick="w92Recv('+c.row+')">💰 استلمت</button></div>':'')+'</div>';}
-/* 👥 الشريك والحاجات */
+/* كارت الخطة: نصيبك + سطر لكل واحد */
+function w92PlanHtml(c){if(!c||!c.sh)return '';var s=c.sh;
+  var h='<div class="w92-pl">'+(s.mine>0.009?'🙋 <b>نصيبك</b> '+fx(s.mine)+' ('+s.minePct+'%) · قسطك ≈ <b>'+fx(s.mineMp)+'</b>':'🙋 مالكش نصيب فيها — كلها عليهم');
+  (s.ps||[]).forEach(function(x){h+='<div class="pr">👥 <b>'+esc(x.p)+'</b> · نصيبه '+fx(x.pp)+' ('+x.pct+'%) · قسطه ≈ <b>'+fx(x.mp)+'</b><br>'+
+    (x.due>0.5?'<span class="'+(x.late>=2?'late':'due')+'">عليه دلوقتي '+fx(x.due)+(x.late>=2?' — متأخر '+x.late+' أقساط':'')+'</span> · ':'✓ مش متأخر · ')+'دفع '+fx(x.paid)+' · فاضل عليه ≈ '+fx(x.left)+
+    (x.due>0.5?'<br><button class="btn sm" onclick="w92Recv('+c.row+',\''+ejs(x.p)+'\')">💰 استلمت من '+esc(x.p)+'</button>':'')+'</div>';});
+  return h+'</div>';}
+/* 👥 مقسوم مع مين؟ — الناس والمبالغ (والحاجات لو عايز) */
 var W92=null;
 function w92Share(row){var c=w92Cred(row);if(!c){toast('الخطة مش موجودة — حدّث الصفحة',1);return;}var s=c.sh;
-  W92={row:row,id:c.name,amt:c.principal,p:s?s.p:'',items:s?(s.items||[]).map(function(x){return {n:x.n,a:x.a,w:x.w};}):[{n:'',a:'',w:'p'},{n:'',a:'',w:'me'}],rm:0,paid:s?s.paid:0};w92Draw();}
-function w92Keep(){if(!W92)return;var p=document.getElementById('w92P');if(p)W92.p=p.value.trim();W92.items.forEach(function(x,i){var n=document.getElementById('w92n'+i),a=document.getElementById('w92a'+i);if(n)x.n=n.value;if(a)x.a=a.value;});}
-function w92Calc(){var me=0,pp=0;W92.items.forEach(function(x){var a=+String(x.a).replace(/,/g,'')||0;if(x.w==='p')pp+=a;else me+=a;});me=Math.round(me*100)/100;pp=Math.round(pp*100)/100;return {me:me,pp:pp,sum:Math.round((me+pp)*100)/100};}
-function w92SumHtml(){var c=w92Cred(W92.row),k=w92Calc(),nm=W92.p||'الشريك',diff=Math.round((W92.amt-k.sum)*100)/100,r=W92.amt>0?k.pp/W92.amt:0;
-  var h='نصيبك <b>'+fx(k.me)+'</b> · نصيب '+esc(nm)+' <b>'+fx(k.pp)+'</b>'+(k.pp>0?' ('+(Math.round(r*1000)/10)+'%)':'');
-  if(Math.abs(diff)>1)h+='<div class="warn" style="margin-top:6px">'+(diff>0?'فاضل '+fx(diff)+' مش متوزّع':'زيادة '+fx(-diff))+' — المجموع لازم يبقى '+fx(W92.amt)+'</div>';
-  else if(k.pp>0&&k.me>0&&c)h+='<div style="margin-top:4px">قسطه ≈ <b>'+fx(Math.round(c.monthly*r*100)/100)+'</b> كل شهر يوم '+c.day+' — والفايدة والمصاريف عليه بنفس النسبة</div>';
-  return h;}
-function w92Draw(){var c=w92Cred(W92.row);if(!c){closeM();return;}var nm=W92.p||'الشريك',L=lnNames();
-  var it=W92.items.map(function(x,i){return '<div class="w92-it"><input id="w92n'+i+'" placeholder="الحاجة (مثلاً شاشة)" value="'+esc(x.n)+'" oninput="w92Keep()"><input id="w92a'+i+'" type="number" inputmode="decimal" placeholder="السعر" value="'+esc(x.a)+'" oninput="w92Keep();w92Live()">'+
-    '<div class="w92-who"><button type="button" class="'+(x.w==='me'?'on':'')+'" onclick="w92Who('+i+',\'me\')">ليا أنا</button><button type="button" class="'+(x.w==='p'?'on':'')+'" onclick="w92Who('+i+',\'p\')">لـ '+esc(nm)+'</button>'+(W92.items.length>1?'<button type="button" class="x" aria-label="شيل" onclick="w92Del('+i+')">×</button>':'')+'</div></div>';}).join('');
+  W92={row:row,id:c.name,tot:s?s.tot:c.principal,L:s?(s.ps||[]).map(function(x){return {p:x.p,a:x.pp,paid:+x.paid||0};}):[{p:'',a:'',paid:0}],it:s&&s.items&&s.items.length?s.items.map(function(x){return {n:x.n,a:x.a,w:x.w==='p'?((s.ps||[])[0]||{}).p||'me':x.w};}):null,rm:0,had:!!s};w92Draw();}
+function w92Keep(){if(!W92)return;W92.L.forEach(function(x,i){var n=document.getElementById('w96n'+i),a=document.getElementById('w96a'+i);if(n)x.p=n.value.replace(/[<>"'`\\|]/g,'').trim().slice(0,40);if(a&&!W92.it)x.a=a.value;});
+  if(W92.it)W92.it.forEach(function(x,i){var n=document.getElementById('w96in'+i),a=document.getElementById('w96ia'+i);if(n)x.n=n.value;if(a)x.a=a.value;});}
+function w92Num(v){return +String(v==null?'':v).replace(/,/g,'')||0;}
+function w92FromItems(){if(!W92.it)return;var by={};W92.it.forEach(function(x){if(x.w&&x.w!=='me')by[x.w]=Math.round(((by[x.w]||0)+w92Num(x.a))*100)/100;});W92.L.forEach(function(x){x.a=by[x.p]||0;});}
+function w92Calc(){var o=0;W92.L.forEach(function(x){if(x.p)o+=w92Num(x.a);});o=Math.round(o*100)/100;return {others:o,mine:Math.round((W92.tot-o)*100)/100};}
+function w92SumHtml(){var c=w92Cred(W92.row),k=w92Calc(),ppl=W92.L.filter(function(x){return x.p&&w92Num(x.a)>0;});
+  if(k.mine<-0.009)return '<span class="bad">نصيبهم ('+fx(k.others)+') أكبر من التمن ('+fx(W92.tot)+') بـ '+fx(-k.mine)+'</span>';
+  if(W92.it){var s=0;W92.it.forEach(function(x){s+=w92Num(x.a);});s=Math.round(s*100)/100;if(Math.abs(s-W92.tot)>1)return '<span class="bad">مجموع الحاجات '+fx(s)+' — لازم يبقى '+fx(W92.tot)+'</span>';}
+  if(!ppl.length)return 'اكتب مين معاك ونصيبه من التمن';
+  var m=c?c.monthly:0,h=k.mine>0.009?'نصيبك <b>'+fx(k.mine)+'</b> · قسطك ≈ <b>'+fx(Math.round(m*k.mine/W92.tot*100)/100)+'</b>':'كلها عليهم — <b>مالكش نصيب</b> (اشتريتها ليهم)';
+  return h+'<br>'+ppl.map(function(x){return esc(x.p)+': قسطه ≈ <b>'+fx(Math.round(m*w92Num(x.a)/W92.tot*100)/100)+'</b>';}).join(' · ')+'<div class="mini" style="margin-top:4px">والفايدة والمصاريف بنفس النسبة — كل شهر في يوم القسط</div>';}
+function w92Draw(){var c=w92Cred(W92.row);if(!c){closeM();return;}var L=lnNames(),names=W92.L.filter(function(x){return x.p;}).map(function(x){return x.p;});if(W92.it)w92FromItems();
+  var rows=W92.L.map(function(x,i){var lk=x.paid>0.009;return '<div class="w96p"><input class="nm" id="w96n'+i+'" list="w92PL" placeholder="الاسم (مثلاً محمد)" value="'+esc(x.p)+'" '+(lk?'readonly':'')+' oninput="w92Keep();w92Live()">'+
+    '<input class="am" id="w96a'+i+'" type="text" inputmode="decimal" data-num="1" autocomplete="off" placeholder="نصيبه" value="'+esc(x.a)+'" '+(W92.it?'readonly':'')+' oninput="w92Keep();w92Live()">'+
+    (lk?'<button disabled title="دفعلك من نصيبه — مايتشالش">🔒</button>':'<button type="button" aria-label="شيل" onclick="w92Keep();W92.L.splice('+i+',1);if(!W92.L.length)W92.L.push({p:\'\',a:\'\',paid:0});w92Draw()">×</button>')+'</div>'+(lk?'<div class="mini" style="margin:-2px 0 4px">'+esc(x.p)+' دفعلك '+fx(x.paid)+' — نصيبه مايقلّش عن كده</div>':'');}).join('');
+  var items='';if(W92.it){items='<div class="w90-lb" style="margin-top:12px">الحاجات (كل حاجة لمين)</div><div class="card" style="padding:4px 12px;margin-bottom:8px">'+W92.it.map(function(x,i){return '<div class="w96i"><input id="w96in'+i+'" placeholder="الحاجة" value="'+esc(x.n)+'" oninput="w92Keep()"><input id="w96ia'+i+'" type="text" inputmode="decimal" data-num="1" placeholder="السعر" value="'+esc(x.a)+'" oninput="w92Keep();w92FromItems();w92Amts();w92Live()">'+
+      '<div class="ow">'+['me'].concat(names).map(function(w){return '<button type="button" class="'+(x.w===w?'on':'')+'" onclick="w92Keep();W92.it['+i+'].w=\''+ejs(w)+'\';w92Draw()">'+(w==='me'?'ليا أنا':'لـ '+esc(w))+'</button>';}).join('')+'<button type="button" onclick="w92Keep();W92.it.splice('+i+',1);w92Draw()" aria-label="شيل">×</button></div></div>';}).join('')+'</div><button class="btn gh sm" onclick="w92Keep();W92.it.push({n:\'\',a:\'\',w:\'me\'});w92Draw()">➕ حاجة تانية</button>';}
   openM('<div class="mh"><h3>👥 '+esc(c.label||c.name)+'</h3><button class="x" onclick="closeM()" aria-label="اقفل">×</button></div>'+
-    '<div class="mini" style="margin-bottom:10px;line-height:1.7">التقسيط '+fx(W92.amt)+' على '+esc(c.card)+' · '+c.count+' قسط × '+fx(c.monthly)+'. اكتب الحاجات اللي اتشرت ولمين كل واحدة — نصيبه يبقى سلفة عليه بيسددها أقساط في نفس يوم قسط الكارت.</div>'+
-    '<div class="fg"><label>مين الشريك؟</label><input id="w92P" list="w92PL" value="'+esc(W92.p)+'" placeholder="مثلاً محمد" oninput="w92Keep();w92Names()"><datalist id="w92PL">'+L.map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist></div>'+
-    '<div class="w90-lb">الحاجات</div><div class="card" style="padding:4px 12px;margin-bottom:8px">'+it+'</div><button class="btn gh sm" onclick="w92Add()">➕ حاجة تانية</button>'+
+    '<div class="mini" style="margin-bottom:10px;line-height:1.7">تمن الحاجة '+fx(W92.tot)+' على '+esc(c.card)+' · '+c.count+' قسط × '+fx(c.monthly)+'. اكتب مين معاك ونصيب كل واحد — قسطه وفايدته بيتحسبوا بنفس النسبة، ونصيبه بيبان في «ليا عند الناس». لو الحاجة كلها لحد تاني اكتب نصيبه التمن كله.</div>'+
+    '<datalist id="w92PL">'+L.map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist>'+
+    '<div class="card" style="padding:4px 12px;margin-bottom:8px">'+rows+'</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn gh sm" style="width:auto" onclick="w92Keep();W92.L.push({p:\'\',a:\'\',paid:0});w92Draw();var e=document.getElementById(\'w96n\'+(W92.L.length-1));if(e)e.focus()">➕ حد تاني</button>'+
+    (W92.it?'<button class="btn gh sm" style="width:auto" onclick="w92Keep();W92.it=null;w92Draw()">بالمبالغ بدل الحاجات</button>':'<button class="btn gh sm" style="width:auto" onclick="w92Keep();W92.it=[{n:\'\',a:\'\',w:\'me\'}];w92Draw()">📝 احسبها بالحاجات</button>')+'</div>'+items+
     '<div class="w92-sum" id="w92S">'+w92SumHtml()+'</div>'+
-    '<button class="btn" id="w92Go">احفظ</button>'+(c.sh&&!(c.sh.paid>0)?'<button class="btn gh" style="margin-top:8px;color:var(--red)" onclick="w92Rm(this)">'+(W92.rm?'متأكد؟ المشتريات هترجع كلها عليك':'شيل الشريك')+'</button>':''));
-  document.getElementById('w92Go').onclick=function(){w92Keep();var k=w92Calc();if(!W92.p){toast('⚠️ اكتب اسم الشريك',1);return;}if(Math.abs(W92.amt-k.sum)>1){toast('⚠️ مجموع الحاجات لازم يبقى '+fx(W92.amt),1);return;}
-    guard(this,'setCredShare',[W92.row,W92.id,{person:W92.p,items:W92.items.filter(function(x){return String(x.a).trim()!=='';}).map(function(x){return {n:x.n,a:x.a,w:x.w};})}],function(){W92=null;closeM();});};}
+    '<button class="btn" id="w92Go">احفظ</button>'+(W92.had&&!W92.L.some(function(x){return x.paid>0.009;})?'<button class="btn gh" style="margin-top:8px;color:var(--red)" onclick="w92Rm(this)">'+(W92.rm?'متأكد؟ الحاجة كلها هترجع عليك':'شيل التقسيم')+'</button>':''));
+  document.getElementById('w92Go').onclick=function(){w92Keep();if(W92.it)w92FromItems();var ppl=[],seen={},bad='';W92.L.forEach(function(x){if(!x.p&&!w92Num(x.a))return;if(!x.p){bad='اكتب اسم كل واحد';return;}if(seen[x.p]){bad='«'+x.p+'» متكرر';return;}seen[x.p]=1;if(w92Num(x.a)>0)ppl.push({person:x.p,amount:w92Num(x.a)});});
+    if(bad){toast('⚠️ '+bad,1);return;}if(!ppl.length){toast('⚠️ اكتب مين معاك ونصيبه',1);return;}var k=w92Calc();if(k.mine<-0.009){toast('⚠️ نصيبهم أكبر من التمن',1);return;}
+    var d={people:ppl};if(W92.it){var s=0;W92.it.forEach(function(x){s+=w92Num(x.a);});if(Math.abs(s-W92.tot)>1){toast('⚠️ مجموع الحاجات لازم يبقى '+fx(W92.tot),1);return;}d.items=W92.it.filter(function(x){return String(x.a).trim()!=='';}).map(function(x){return {n:x.n,a:x.a,w:x.w||'me'};});}
+    guard(this,'setCredShare',[W92.row,W92.id,d],function(){W92=null;closeM();});};}
+function w92Amts(){if(!W92)return;W92.L.forEach(function(x,i){var a=document.getElementById('w96a'+i);if(a)a.value=x.a||'';});}
 function w92Live(){var e=document.getElementById('w92S');if(e&&W92)e.innerHTML=w92SumHtml();}
-function w92Names(){var nm=W92.p||'الشريك';[].slice.call(document.querySelectorAll('#md .w92-who button:nth-child(2)')).forEach(function(b){b.textContent='لـ '+nm;});w92Live();}
-function w92Who(i,w){w92Keep();W92.items[i].w=w;w92Draw();}
-function w92Add(){w92Keep();W92.items.push({n:'',a:'',w:'p'});w92Draw();var e=document.getElementById('w92n'+(W92.items.length-1));if(e)e.focus();}
-function w92Del(i){w92Keep();W92.items.splice(i,1);w92Draw();}
 function w92Rm(btn){if(!W92.rm){w92Keep();W92.rm=1;w92Draw();return;}guard(btn,'setCredShare',[W92.row,W92.id,{remove:1}],function(){W92=null;closeM();});}
 /* 💰 استلمت قسطه ← شاشة الاستلام متعلّمة بالتقسيط ده */
 var W92I='';
-function w92Recv(row){var c=w92Cred(row);if(!c||!c.sh){toast('الخطة اتغيرت — حدّث الصفحة',1);return;}W92I=c.name;openPayPerson(c.sh.p,'عليه');var a=document.getElementById('plA');if(a){a.value=c.sh.due;try{lnPayPrev();}catch(e){}}}
-(function(){var O=openPayPerson;openPayPerson=function(p,t){var pre=W92I;W92I='';O(p,t);if(!LNP||t!=='عليه')return;var L=((S.oblig||{}).credits||[]).filter(function(c){return c.sh&&c.sh.p===p&&(c.status==='جاري'&&c.sh.left>0.5||c.sh.due>0.5);});if(!L.length)return;
+function w92Recv(row,p){var c=w92Cred(row);if(!c||!c.sh){toast('الخطة اتغيرت — حدّث الصفحة',1);return;}var L=c.sh.ps||[],x=p?L.filter(function(y){return y.p===p;})[0]:(L.filter(function(y){return y.due>0.5;})[0]||L[0]);if(!x)return;W92I=c.name;openPayPerson(x.p,'عليه');var a=document.getElementById('plA');if(a){a.value=x.due;try{lnPayPrev();}catch(e){}}}
+function w92Of(c,p){return c&&c.sh?(c.sh.ps||[]).filter(function(x){return x.p===p;})[0]||null:null;}
+(function(){var O=openPayPerson;openPayPerson=function(p,t){var pre=W92I;W92I='';O(p,t);if(!LNP||t!=='عليه')return;var L=((S.oblig||{}).credits||[]).filter(function(c){var x=w92Of(c,p);return x&&(c.status==='جاري'&&x.left>0.5||x.due>0.5);});if(!L.length)return;
   LNP.ins=pre&&L.some(function(c){return c.name===pre;})?pre:'';var box=document.getElementById('plW');if(!box)return;
-  box.insertAdjacentHTML('beforebegin','<div class="fg"><label>الفلوس دي قسط تقسيط؟</label><div class="w92-who" id="w92Ch">'+['<button type="button" data-i="" class="'+(LNP.ins?'':'on')+'">لأ</button>'].concat(L.map(function(c){return '<button type="button" data-i="'+esc(c.name)+'" data-d="'+c.sh.due+'" class="'+(LNP.ins===c.name?'on':'')+'">📆 '+esc(c.label||c.name)+(c.sh.due>0.5?' · عليه '+fx(c.sh.due):'')+'</button>';})).join('')+'</div></div>');
+  box.insertAdjacentHTML('beforebegin','<div class="fg"><label>الفلوس دي قسط تقسيط؟</label><div class="w92-who" id="w92Ch">'+['<button type="button" data-i="" class="'+(LNP.ins?'':'on')+'">لأ</button>'].concat(L.map(function(c){var x=w92Of(c,p);return '<button type="button" data-i="'+esc(c.name)+'" data-d="'+x.due+'" class="'+(LNP.ins===c.name?'on':'')+'">📆 '+esc(c.label||c.name)+(x.due>0.5?' · عليه '+fx(x.due):'')+'</button>';})).join('')+'</div></div>');
   [].slice.call(document.querySelectorAll('#w92Ch button')).forEach(function(b){b.onclick=function(){LNP.ins=b.getAttribute('data-i');[].slice.call(document.querySelectorAll('#w92Ch button')).forEach(function(x){x.classList.toggle('on',x===b);});var d=+b.getAttribute('data-d');if(LNP.ins&&d>0.5){var a=document.getElementById('plA');if(a){a.value=d;try{lnPayPrev();}catch(e){}}}};});};})();
-/* مستنياك: قسط الشريك */
-tiReg(function(d,it){((d.oblig||{}).credits||[]).forEach(function(c){var s=c.sh;if(!s||!(s.due>0.5))return;it.push({p:s.late>=2?0:1,ic:'👥',t:s.p+' — قسط «'+(c.label||c.name)+'»',m:'عليه '+f(s.due)+(s.late>=2?' · متأخر '+s.late+' أقساط':'')+' · الكارت نزّل '+s.k+'/'+s.N,btn:{label:'استلمت',on:'w92Recv('+c.row+')'}});});});
+/* مستنياك: قسط كل واحد */
+tiReg(function(d,it){((d.oblig||{}).credits||[]).forEach(function(c){if(!c.sh)return;(c.sh.ps||[]).forEach(function(x){if(!(x.due>0.5))return;it.push({p:x.late>=2?0:1,ic:'👥',t:x.p+' — قسط «'+(c.label||c.name)+'»',m:'عليه '+f(x.due)+(x.late>=2?' · متأخر '+x.late+' أقساط':'')+' · الكارت نزّل '+c.sh.k+'/'+c.sh.N,btn:{label:'استلمت',on:'w92Recv('+c.row+',\''+ejs(x.p)+'\')'}});});});});
 /* تفاصيل السلفة: ملخّص التقسيط · المبلغ والتاريخ بيتحسبوا لوحدهم */
 (function(){var D=drawLoanDetail;drawLoanDetail=function(){D.apply(this,arguments);var pl=_LD&&_LD.loan&&_LD.loan.plan;if(!pl)return;var md=document.getElementById('md'),hr=md&&md.querySelector('.hero');if(!hr)return;
   hr.insertAdjacentHTML('afterend','<div class="card" style="padding:12px;margin-bottom:10px"><div class="ct"><span>📆 من تقسيط «'+esc(pl.label)+'»</span><span class="mini">'+pl.k+'/'+pl.N+'</span></div>'+
     '<div class="mini" style="line-height:1.9">نصيبه من المشتريات '+fx(pl.pp)+' ('+pl.pct+'%) · قسطه ≈ '+fx(pl.mp)+' يوم القسط على '+esc(pl.card)+'<br>المفروض يكون دفع '+fx(pl.exp)+' · دفع '+fx(pl.paid)+(pl.pays&&pl.pays.length?' ('+pl.pays.length+' مرة)':'')+'<br>'+(pl.due>0.5?'<b class="'+(pl.late>=2?'exp':'')+'">عليه دلوقتي '+fx(pl.due)+(pl.late>=2?' — متأخر '+pl.late+' أقساط':'')+'</b>':'✓ مش متأخر')+(pl.next?' · القسط الجاي '+esc(dshort(pl.next)):'')+'<br>فاضل عليه في التقسيط ده ≈ '+fx(pl.left)+' (بالفايدة)</div>'+
-    '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+(pl.due>0.5?'<button class="btn sm" onclick="closeM();w92Recv('+pl.row+')">💰 استلمت</button>':'')+'<button class="btn sm gh" onclick="closeM();w92Share('+pl.row+')">👥 الحاجات</button></div></div>');
+    '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+(pl.due>0.5?'<button class="btn sm" onclick="closeM();w92Recv('+pl.row+',\''+ejs(pl.p)+'\')">💰 استلمت</button>':'')+'<button class="btn sm gh" onclick="closeM();w92Share('+pl.row+')">👥 التقسيم</button></div></div>');
   ['ldT','ldD'].forEach(function(id){var e=document.getElementById(id);if(e){e.readOnly=true;e.style.opacity='.6';e.title='بيتحسب لوحده من التقسيط';}});var t=document.getElementById('ldT');if(t&&t.parentNode&&t.parentNode.parentNode)t.parentNode.parentNode.insertAdjacentHTML('afterend','<div class="mini" style="margin:-4px 0 8px">المبلغ والتاريخ بيتحسبوا لوحدهم مع كل قسط على الكارت</div>');};})();
 /* ليا عند الناس: الأقساط المشتركة فوق */
-(function(){var LT=loansTabHtml;loansTabHtml=function(o,t){var h=LT(o,t);if(t!=='عليه')return h;var L=((o.credits||[])).filter(function(c){return c.sh&&(c.status==='جاري'||c.sh.due>0.5);});if(!L.length)return h;
-  return '<div class="card"><div class="ct"><span>📆 أقساط مشتركة</span><span class="mini">'+L.length+'</span></div>'+L.map(function(c){var s=c.sh;return '<div class="item"><div class="ico">👥</div><div class="info"><div class="n">'+esc(s.p)+' · '+esc(c.label||c.name)+'</div><div class="m">'+s.k+'/'+s.N+' · قسطه ≈ '+fx(s.mp)+(s.due>0.5?' · <b class="'+(s.late>=2?'exp':'')+'">عليه '+fx(s.due)+'</b>':' · ✓')+'</div></div>'+(s.due>0.5?'<button class="btn sm" onclick="w92Recv('+c.row+')">استلمت</button>':'')+'</div>';}).join('')+'</div>'+h;};})();
-/* بعد التقسيط: «👥 فيها حاجات لحد تاني» تفتح على الخطة الجديدة */
+(function(){var LT=loansTabHtml;loansTabHtml=function(o,t){var h=LT(o,t);if(t!=='عليه')return h;var R=[];(o.credits||[]).forEach(function(c){if(!c.sh)return;(c.sh.ps||[]).forEach(function(x){if(c.status==='جاري'||x.due>0.5)R.push({c:c,x:x});});});if(!R.length)return h;
+  return '<div class="card"><div class="ct"><span>📆 أقساط مشتركة</span><span class="mini">'+R.length+'</span></div>'+R.map(function(o2){var c=o2.c,x=o2.x;return '<div class="item"><div class="ico">👥</div><div class="info"><div class="n">'+esc(x.p)+' · '+esc(c.label||c.name)+'</div><div class="m">'+c.sh.k+'/'+c.sh.N+' · قسطه ≈ '+fx(x.mp)+(x.due>0.5?' · <b class="'+(x.late>=2?'exp':'')+'">عليه '+fx(x.due)+'</b>':' · ✓')+'</div></div>'+(x.due>0.5?'<button class="btn sm" onclick="w92Recv('+c.row+',\''+ejs(x.p)+'\')">استلمت</button>':'')+'</div>';}).join('')+'</div>'+h;};})();
+/* بعد التقسيط: «👥 فيها حاجات لحد تاني» تفتح على الخطة الجديدة (لو الشراء متقسّم قبل كده، التقسيم بيتربط لوحده) */
 var W92W=0;
 function w92After(r){if(!W92W||!r||!r.insId)return;W92W=0;setTimeout(function(){var c=w92ById(r.insId);if(c&&c.card)w92Share(c.row);else if(c)toast('التقسيط المشترك للتقسيط اللي على الكارت بس',1);},350);}
 function w92Ck(){var e=document.getElementById('w92W');return !!(e&&e.checked);}
-var W92CHK='<label class="w92-ck" style="display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-size:13.5px"><input type="checkbox" id="w92W" style="width:auto"> 👥 فيها حاجات لحد تاني (هتختارها بعد الحفظ)</label>';
+var W92CHK='<label class="w92-ck" style="display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-size:13.5px"><input type="checkbox" id="w92W" style="width:auto"> 👥 مقسومة مع حد أو لحد تاني (هتكتبهم بعد الحفظ)</label>';
 /* (W92 END) */
 /* (W93 BEGIN) ✔ v23.93: «🎙️ Siri» في الإعدادات — جرّب الجملة هنا · الرابط والتوكن · خطوات الاختصار */
 document.head.insertAdjacentHTML('beforeend','<style>'+
@@ -6014,4 +6026,53 @@ recGo=function(b,row,again){var r=recDue(row);if(!r)return;var pd=r.pending||[],
   if(again)o.again=true;if(n&&c&&c.checked&&!r.vary&&Math.abs(a-r.amount)>0.009)o.usual=true;
   guard(b,'applyRecurring',[row,r.name,o],function(){delete RIV[row];delete RIU[row];delete RSEL[row];});};
 /* (R94 END) */
+/* (S96 BEGIN) ✔ v23.96: بين الأقسام — نصيب حد اتمسح؟ · المبلغ نصيبك ولا الكل؟ · ↩️ مرتجع لأنهي شراء؟ · «مستنياك»: تقسيط مش مربوط/شراء مرتين */
+document.head.insertAdjacentHTML('beforeend','<style>.s96c{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}.s96c button{display:block;width:100%;text-align:start;padding:10px 12px;border-radius:12px;border:1.5px solid var(--fb);background:var(--field);color:var(--txt);font-family:inherit;font-size:13.5px;line-height:1.6;cursor:pointer}.s96c button b{font-weight:800}.s96c button small{display:block;color:var(--txt2);font-size:12px}'+
+ '.s96w{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}.s96w button{padding:7px 12px;border-radius:999px;border:1.5px solid var(--fb);background:var(--field);color:var(--txt);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}.s96w button.on{border-color:var(--pri);background:var(--pri-bg);color:var(--pri)}</style>');
+var GCODE=window.GCODE||(window.GCODE={});
+function s96Obj(a){for(var i=0;i<a.length;i++)if(a[i]&&typeof a[i]==='object'&&!Array.isArray(a[i]))return a[i];return null;}
+function s96Ask(title,msg,btns){var md=document.getElementById('md'),open=document.getElementById('mb').classList.contains('on'),keep=open?mdStash():null;
+  var h='<div class="mh"><h3>'+title+'</h3><button class="x" id="s96X">×</button></div><div class="warn" style="white-space:pre-line;line-height:1.75;margin-bottom:12px">'+esc(msg)+'</div>'+btns.map(function(b,i){return '<button class="btn'+(b.cls?' '+b.cls:'')+'" style="margin-top:'+(i?8:0)+'px" id="s96B'+i+'">'+esc(b.t)+'</button>';}).join('')+'<button class="btn gh" style="margin-top:8px" id="s96N">رجوع</button>';
+  if(!open)openM(h);else md.innerHTML=h;var back=function(){if(keep!==null)mdBack(keep);else closeM();};
+  document.getElementById('s96X').onclick=back;document.getElementById('s96N').onclick=back;btns.forEach(function(b,i){document.getElementById('s96B'+i).onclick=function(){back();b.go();};});}
+/* مسح نصيب حد من شراء متقسّم */
+GCODE.SHARE_DEL=function(r,btn,fn,args,cb){s96Ask('👥 نصيب '+esc(r.person||''),r.msg,[{t:'رجّع نصيبه عليّا',cls:'r',go:function(){var a2;if(fn==='deleteTransaction'){a2=args.slice(0,3);while(a2.length<3)a2.push(true);a2[3]=Object.assign({},args[3]||{},{share:'back'});}else{a2=args.slice(0,2);a2[2]={share:'back'};}guard(btn,fn,a2,function(x){closeM();if(cb)cb(x);else renderAll();});}}]);};
+/* تعديل مبلغ مصروف متقسّم: نصيبك ولا الكل؟ */
+GCODE.SPLIT_AMT=function(r,btn,fn,args,cb){var go=function(w){var a2=args.slice(),o=s96Obj(a2);if(!o)return;o.splitAmt=w;guard(btn,fn,a2,cb);};
+  s96Ask('✏️ مصروف متقسّم',r.msg,[{t:'ده نصيبي انا ('+f(r.amount)+') — التمن يبقى '+f(Math.round((r.amount+r.others)*100)/100),go:function(){go('mine');}},{t:'ده تمن الحاجة كلها ('+f(r.amount)+') — نصيبي يبقى '+f(Math.round((r.amount-r.others)*100)/100),go:function(){go('total');}}]);};
+/* ↩️ المرتجع ده لأنهي شراء؟ */
+GCODE.REFUND_OF=function(r,btn,fn,args,cb){var md=document.getElementById('md'),open=document.getElementById('mb').classList.contains('on'),keep=open?mdStash():null,L=r.cands||[];
+  var h='<div class="mh"><h3>↩️ مرتجع '+f(r.amount)+'</h3><button class="x" id="s96X">×</button></div><div class="mini" style="margin-bottom:10px;line-height:1.7">'+esc(String(r.msg||'').replace(/^↩️\s*/,''))+'</div><div class="s96c">'+L.map(function(c,i){return '<button type="button" data-i="'+i+'"><b>'+esc(c.label)+'</b> · '+f(c.total)+' · '+esc(dshort(c.date))+'<small>'+(c.mine>0.009?'نصيبك '+f(c.mine)+' · ':'')+(c.people||[]).map(function(p){return esc(p.p)+' '+f(p.amt);}).join(' · ')+(c.plan?' · 📆 متقسّطة':'')+'</small></button>';}).join('')+'</div><button class="btn gh" id="s96Plain">لأ — مرتجع عادي</button>';
+  if(!open)openM(h);else md.innerHTML=h;var back=function(){if(keep!==null)mdBack(keep);else closeM();};document.getElementById('s96X').onclick=back;
+  document.getElementById('s96Plain').onclick=function(){back();var a2=args.slice(),o=s96Obj(a2);if(o){o.noLink=true;guard(btn,fn,a2,cb);}};
+  [].slice.call(document.querySelectorAll('.s96c button')).forEach(function(b){b.onclick=function(){var c=L[+b.getAttribute('data-i')];s96Who(c,r.amount,function(who){var a2=args.slice(),o=s96Obj(a2);if(!o)return;o.refundOf={row:c.row,sig:c.sig,who:who};guard(btn,fn,a2,function(x){closeM();if(cb)cb(x);else renderAll();});});};});};
+/* المرتجع من نصيب مين؟ */
+function s96Who(c,amt,done){var ppl=c.people||[];if(!ppl.length){done('me');return;}var opts=[['all','بالنسبة (كل واحد قد نصيبه)']].concat(c.mine>0.009?[['me','من نصيبي أنا']]:[]).concat(ppl.map(function(p){return [p.p,'حاجة '+p.p];}));var pick='all';
+  openM('<div class="mh"><h3>↩️ مرتجع «'+esc(c.label)+'»</h3><button class="x" onclick="closeM()">×</button></div><div class="mini" style="margin-bottom:8px;line-height:1.7">المرتجع '+f(amt)+' ده من نصيب مين؟ نصيب صاحبه بيقل، ولو كان دفعلك نصيبه هيبقى ليه عندك.'+(c.plan&&amt>=c.room-0.01?'<br>📆 المرتجع كامل — التقسيط هيتقفل (باقي الأصل بينزل على الكارت زي البنك).':'')+'</div>'+
+    '<div class="s96w" id="s96Wh">'+opts.map(function(o){return '<button type="button" data-w="'+esc(o[0])+'" class="'+(o[0]===pick?'on':'')+'">'+esc(o[1])+'</button>';}).join('')+'</div><button class="btn" id="s96Go">سجّل المرتجع</button>');
+  [].slice.call(document.querySelectorAll('#s96Wh button')).forEach(function(b){b.onclick=function(){pick=b.getAttribute('data-w');[].slice.call(document.querySelectorAll('#s96Wh button')).forEach(function(x){x.classList.toggle('on',x===b);});};});
+  document.getElementById('s96Go').onclick=function(){done(pick);};}
+/* ↩️ رجّعتها — من الشراء نفسه */
+function s96Refund(row,sig){call('getPurchaseShares',[row,sig],function(c){if(!c||c.ok===false){toast(c&&c.msg||'حصل خطأ',1);return;}if(!(c.room>0.009)){toast('الشراء ده اترجع كله خلاص',1);return;}var ppl=c.people||[],opts=ppl.length?[['all','بالنسبة']].concat(c.mine>0.009?[['me','نصيبي أنا']]:[]).concat(ppl.map(function(p){return [p.p,'حاجة '+p.p];})):[],pick=ppl.length?'all':'me';
+  openM('<div class="mh"><h3>↩️ رجّعت «'+esc(c.label)+'»</h3><button class="x" onclick="closeM()">×</button></div><div class="mini" style="margin-bottom:8px;line-height:1.7">الفلوس بترجع على «'+esc(c.account)+'». '+(ppl.length?'نصيب كل واحد بيتظبط — ولو حد كان دفعلك نصيبه هيبقى ليه عندك.':'هيتسجل مرتجع في نفس الفئة.')+(c.plan?'<br>📆 لو المرتجع كامل التقسيط بيتقفل (باقي الأصل بينزل على الكارت زي البنك).':'')+'</div>'+
+    '<div class="row2">'+fgIn('s96A','مبلغ المرتجع',c.room,'','number')+fgIn('s96D','التاريخ',today(),'','date')+'</div>'+(opts.length?'<div class="w90-lb">من نصيب مين؟</div><div class="s96w" id="s96Wh">'+opts.map(function(o){return '<button type="button" data-w="'+esc(o[0])+'" class="'+(o[0]===pick?'on':'')+'">'+esc(o[1])+'</button>';}).join('')+'</div>':'')+
+    '<button class="btn" id="s96Go">سجّل المرتجع</button>');
+  [].slice.call(document.querySelectorAll('#s96Wh button')).forEach(function(b){b.onclick=function(){pick=b.getAttribute('data-w');[].slice.call(document.querySelectorAll('#s96Wh button')).forEach(function(x){x.classList.toggle('on',x===b);});};});
+  document.getElementById('s96Go').onclick=function(){guard(this,'refundPurchase',[c.row,c.sig,{amount:v('s96A'),date:v('s96D'),who:pick}],function(){closeM();if(PAGE==='txn')rTxn();else renderAll();});};});}
+/* 🔗 مرتجع متسجل (من رسالة البنك) ← لأنهي شراء؟ */
+function s96LinkRf(row,sig,amt){call('getRefundCands',[row,sig],function(r){if(!r||r.ok===false){toast(r&&r.msg||'حصل خطأ',1);return;}var L=r.list||[];if(!L.length){toast('مفيش شراء متقسّم أو متقسّط يناسب المرتجع ده',1);return;}
+  openM('<div class="mh"><h3>🔗 مرتجع '+f(amt)+' لأنهي شراء؟</h3><button class="x" onclick="closeM()">×</button></div><div class="s96c">'+L.map(function(c,i){return '<button type="button" data-i="'+i+'"><b>'+esc(c.label)+'</b> · '+f(c.total)+' · '+esc(dshort(c.date))+'<small>'+(c.mine>0.009?'نصيبك '+f(c.mine)+' · ':'')+(c.people||[]).map(function(p){return esc(p.p)+' '+f(p.amt);}).join(' · ')+(c.plan?' · 📆 متقسّطة':'')+'</small></button>';}).join('')+'</div>');
+  [].slice.call(document.querySelectorAll('.s96c button')).forEach(function(b){b.onclick=function(){var c=L[+b.getAttribute('data-i')];s96Who(c,amt,function(who){guard(document.getElementById('s96Go'),'refundPurchase',[c.row,c.sig,{from:{row:row,sig:sig},who:who}],function(){closeM();if(PAGE==='txn')rTxn();else renderAll();});});};});});}
+/* أزرار في تفاصيل المعاملة */
+(function(){var O=openDetail;openDetail=function(i,lk){O.apply(this,arguments);var t=txL(lk)[i];if(!t)return;var md=document.getElementById('md');if(!md)return;var box=md.querySelector('div[style*="margin-top:12px"]');if(!box)return;var h='';
+  var buy=!t.pre&&(t.type==='مصروف'&&t.category!=='تسوية رصيد'&&!isFlowCat(t.category,t.type)&&t.sub!=='فوائد تقسيط'&&t.sub!=='مصاريف إدارية'||t.type==='سلفة أخذ'&&/^split:\d+$/.test(String(t.file||'')));
+  if(buy&&(t.cur||accCur(t.account))!=='USD')h+='<button class="btn gh" style="margin-top:10px" onclick="closeM();s96Refund('+t.row+',\''+ejs(t.sig)+'\')">↩️ رجّعتها (مرتجع)</button>';
+  if(t.type==='مرتجع'&&!/^rf:/.test(String(t.file||''))&&!t.pre)h+='<button class="btn gh" style="margin-top:10px" onclick="closeM();s96LinkRf('+t.row+',\''+ejs(t.sig)+'\','+t.amount+')">🔗 ده مرتجع لأنهي شراء؟</button>';
+  if(/^مقسّطة/.test(String(t.state||''))&&t.type==='مصروف')h+='<div class="mini" style="margin-top:8px">📆 الحاجة دي متقسّطة — لو قسّمتها مع حد، قسط الكارت بيتقسم بنفس النسبة لوحده.</div>';
+  if(h)box.insertAdjacentHTML('beforebegin',h);};})();
+/* «مستنياك»: تقسيط مش مربوط بالتقسيم · شراء اتسجل مرتين */
+tiReg(function(d,it){(d.shFix||[]).forEach(function(x){var who=(x.people||[]).map(function(p){return p.p;}).join(' و');
+  if(x.kind==='link')it.push({p:0,ic:'📆',t:'«'+x.label+'»: نصيب '+who+' مش مربوط بالأقساط',m:'الشراء متقسّم بس التقسيط كله عليك — اربطه والقسط يتقسم بنفس النسبة',btn:{label:'اربط',on:'guard(this,\'fixSharePlan\',['+x.row+',\''+ejs(x.id)+'\',\'link\',{}])'}});
+  else if(x.kind==='dup')it.push({p:0,ic:'⚠️',t:'«'+x.label+'» متسجلة مرتين ('+f(x.total)+')',m:'مرة متقسّمة مع '+who+' ومرة من «📄 تقسيط جديد» — الكارت والمصاريف محسوبين مرتين',btn:{label:'صلّح',on:'guard(this,\'fixSharePlan\',['+x.row+',\''+ejs(x.id)+'\',\'dup\','+JSON.stringify({dupRow:x.dupRow,dupSig:x.dupSig,keepRow:x.keepRow,keepSig:x.keepSig}).replace(/"/g,'&quot;')+'])'}});});});
+/* (S96 END) */
 </script></body></html>
