@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><!-- المحفظة v23.97 · الفتح السريع — الملف ده بيتعمل لوحده من WebApp.html -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><!-- المحفظة v24.00 · الفتح السريع — الملف ده بيتعمل لوحده من WebApp.html -->
 <script src="config.js"></script>
 <script>
 /* المحفظة — الفتح السريع (v23.81): الواجهة شغالة من صفحة الموبايل نفسها، والكلام مع Apps Script بقى طلبات POST للباب الجديد
@@ -1107,7 +1107,7 @@ function askConfirm(msg,onYes){
   document.getElementById('acYes').onclick=function(){back();onYes();};
 }
 function refresh(spin){if(spin){var i=document.getElementById('hdIc');i.style.display='inline-block';i.style.animation='sp .8s linear infinite';}call(spin?'forceRefresh':'getState',[],function(r){document.getElementById('hdIc').style.animation='';if(r&&r.ok!==false){S=r;renderAll();}},{keep:1});}
-var UI_VER='v23.97';   /* ✔ لازم تبقى زي ENGINE_VER في Engine.gs */
+var UI_VER='v24.00';   /* ✔ لازم تبقى زي ENGINE_VER في Engine.gs */
 /* ✔ v23.55: نقط الإضافات — كل جزء جديد بيسجّل نفسه في مكانه من غير ما يلمس الدوال الكبيرة:
    hxReg('home.top',fn) + HX('home.top',d) = HTML · tiReg(fn(d,it)) = بنود «محتاج منك النهاردة» · onRender(fn) = بعد كل رسم للصفحة */
 var HXR={},TIX=[],ONR=[];function hxReg(slot,fn){(HXR[slot]=HXR[slot]||[]).push(fn);}function tiReg(fn){TIX.push(fn);}function onRender(fn){ONR.push(fn);}
@@ -1409,12 +1409,12 @@ var FL=null;
 /* ctx: {dir:'out'|'in', amount, account, date, person, notes, smsRow?, txn?:{row,sig}} */
 function flowModal(ctx){FL={ctx:ctx,kind:''};var out=ctx.dir!=='in',o=S.oblig||{};
  var loansPay=lnPeople(out?'عليا':'عليه');/* ✔ v23.63: بالشخص */
- var gams=(o.gamaat||[]).filter(function(g){return g.status!=='منتهية'&&(out?g.people-g.paid>0:(g.shares||[]).some(function(x){return !x.collectedAt;}));});
+ var gams=(o.gamaat||[]).filter(function(g){return g.status!=='منتهية'&&(out?g.people-g.paid>0:(g.shares||[]).some(function(x){return !x.collectedAt;}));});if(!out)gams.sort(function(a,b){return (g98Cur(b)?1:0)-(g98Cur(a)?1:0);});
  var creds=out?(o.credits||[]).filter(function(c){return c.status==='جاري'&&!c.card;}):[];
  var opts=[];
  opts.push(['loan_new',out?'🤝 سلّفت حد':'🤝 اقترضت من حد',out?'الفلوس دي ليك عنده — هتظهر في «ليا عند ناس»':'الفلوس دي عليك ليه — هتظهر في «عليا لناس»']);
  if(loansPay.length)opts.push(['loan_pay',out?'💸 بسدد دين عليا':'💰 رجّعلي سلفة',loansPay.map(function(g){return g.p+' '+fx(g.left);}).slice(0,3).join(' · ')+(loansPay.length>3?' · و'+(loansPay.length-3)+' كمان':'')]);
- if(gams.length)opts.push([out?'gam_pay':'gam_collect',out?'👥 قسط جمعية':'👥 قبضت جمعية',gams.length+' جمعية']);
+ if(gams.length){var _go=[out?'gam_pay':'gam_collect',out?'👥 قسط جمعية':'👥 قبضت جمعية',gams.length+' جمعية'];if(!out&&g98Cur(gams[0])){var _c=g98Cur(gams[0]);_go[2]='«'+gams[0].name+'» دور '+_c.turn+' · فاضل '+f(_c.left);opts.unshift(_go);}else opts.push(_go);}
  if(creds.length)opts.push(['cred_pay','📄 قسط تقسيط',creds.length+' تقسيط كاش']);
  var h='<div class="mh"><h3>'+(out?'💸':'💰')+' '+f(ctx.amount)+' — '+(out?'راحت فين؟':'جت منين؟')+'</h3><button class="x" onclick="closeM()">×</button></div><div class="mini" style="margin-bottom:8px">'+esc(ctx.account||'')+' · '+esc(dlong(ctx.date||today()))+(ctx.person?' · '+esc(ctx.person):'')+(ctx.txn?' — المعاملة هتتحوّل للسجل الصح بنفس المبلغ والحساب والتاريخ (رصيدك مش هيتغير)':'')+'</div>';
  h+='<div id="flO">'+opts.map(function(x){return '<div class="oldh flo" data-k="'+x[0]+'" onclick="flPick(\''+x[0]+'\')"><div><b>'+x[1]+'</b><div class="mini">'+x[2]+'</div></div><i>›</i></div>';}).join('')+'</div><div id="flF"></div>';
@@ -1429,10 +1429,10 @@ function flPick(k){FL.kind=k;[].slice.call(document.querySelectorAll('#flO .flo'
  document.getElementById('flF').innerHTML=h+'<div id="flW" class="mini" style="margin-bottom:8px"></div><button class="btn" onclick="flSave(this)">تسجيل</button>';
  if(k==='gam_pay'||k==='gam_collect')flGam();else flWarn();if(k==='loan_new')lnDl('flP');}
 function flGam(){var row=+v('flG'),g=FL.gams.filter(function(x){return x.row===row;})[0],e=document.getElementById('flGT');if(!g||!e)return;
- if(FL.kind==='gam_collect'){var open=g.shares.filter(function(x){return !x.collectedAt;});e.innerHTML=open.length>1?fgSel('flGTn','أنهي دور',open.map(function(x){return 'دور '+x.turn;}),'دور '+open[0].turn):'';}else e.innerHTML='';flWarn();}
+ if(FL.kind==='gam_collect'){var open=g.shares.filter(function(x){return !x.collectedAt;});var _cu=g98Cur(g)||open[0];e.innerHTML=open.length>1?fgSel('flGTn','أنهي دور',open.map(function(x){return 'دور '+x.turn;}),'دور '+_cu.turn):'';var _se=document.getElementById('flGTn');if(_se)_se.onchange=flWarn;}else e.innerHTML='';flWarn();}
 function flWarn(){var w=document.getElementById('flW');if(!w)return;var a=+FL.ctx.amount||0,k=FL.kind,t='';
  if(k==='gam_pay'){var g=FL.gams.filter(function(x){return x.row===+v('flG');})[0];if(g){var n=Math.round(a/g.myMonthly);t=(n>=1&&Math.abs(n*g.myMonthly-a)<=1)?'هيتسجل '+n+' قسط ('+(g.paid+1)+(n>1?'–'+(g.paid+n):'')+' من '+g.people+')':'<span style="color:var(--red)">المبلغ مش مضاعف قسطك ('+f(g.myMonthly)+')</span>';}}
- else if(k==='gam_collect'){var g2=FL.gams.filter(function(x){return x.row===+v('flG');})[0];if(g2&&Math.abs(g2.payoutEach-a)>1)t=a<g2.payoutEach&&a>=g2.payoutEach*0.8?'القبض '+f(g2.payoutEach)+' — والخصم '+f(g2.payoutEach-a)+' هيتسجل مصروف لوحده':'<span style="color:var(--red)">القبض المفروض '+f(g2.payoutEach)+'</span>';}/* ✔ v23.63 */
+ else if(k==='gam_collect'){var g2=FL.gams.filter(function(x){return x.row===+v('flG');})[0];if(g2){var _tn=String(v('flGTn')||'').replace(/\D/g,'');t=g98Warn(g2,_tn?+_tn:(g98Cur(g2)||{}).turn,a);}}   /* ✔ v23.98: أي مبلغ بيتجمّع على الدور *//* ✔ v23.63 */
  else if(k==='cred_pay'){var cr=FL.creds.filter(function(x){return x.row===+v('flC');})[0];if(cr&&cr.monthly>0){var nq=Math.round(a/cr.monthly);t=nq>=1&&Math.abs(nq*cr.monthly-a)<=nq?(nq>1?'هيتسجل '+nq+' أقساط ('+(cr.paid+1)+'–'+(cr.paid+nq)+' من '+cr.count+')':'قسط '+(cr.paid+1)+' من '+cr.count):'<span style="color:var(--red)">القسط '+f(cr.monthly)+' — المبلغ مش قسط ولا كذا قسط</span>';}}
  else if(k==='loan_pay'){var g=FL.loans[+v('flL')]||FL.loans[0],ti=FL.ctx.dir==='in'?'عليه':'عليا',nw=document.getElementById('flNetW');if(g){if(nw&&nw.getAttribute('data-p')!==g.p){nw.setAttribute('data-p',g.p);nw.innerHTML=lnNetBox('flNet',g.p,ti,'flWarn');}
   var kx=lnXVal(),pv=lnPrev(g,ti,a,!!(document.getElementById('flNet')||{}).checked);w.innerHTML=pv.html+(pv.extra?lnExtraHtml(pv.extra,ti):'');lnXKeep(kx);return;}}
@@ -1440,11 +1440,11 @@ function flWarn(){var w=document.getElementById('flW');if(!w)return;var a=+FL.ct
 function flData(){var k=FL.kind,c=FL.ctx,d={flow:k,amount:c.amount,account:c.account,date:c.date,dir:c.dir,notes:c.notes||''};
  if(k==='loan_new'){d.person=v('flP').trim();d.dueDate=v('flDue');if(!d.person){toast('اكتب اسم الشخص',1);return null;}}
  else if(k==='loan_pay'){var g=FL.loans[+v('flL')]||FL.loans[0],ti=c.dir==='in'?'عليه':'عليا';d.loanRow='';d.person=g.p;d.net=!!(document.getElementById('flNet')||{}).checked;d.extra=lnXVal();if(lnPrev(g,ti,+c.amount||0,d.net).extra&&!d.extra){toast('اختار الزيادة تروح فين',1);return null;}}
- else if(k==='gam_pay'||k==='gam_collect'){var g=FL.gams.filter(function(x){return x.row===+v('flG');})[0];d.gamRow=g.row;d.gamName=g.name;if(k==='gam_collect'){var tt=v('flGTn');d.turn=tt?String(tt).replace(/\D/g,''):((g.shares.filter(function(x){return !x.collectedAt;})[0]||{}).turn||'');}}
+ else if(k==='gam_pay'||k==='gam_collect'){var g=FL.gams.filter(function(x){return x.row===+v('flG');})[0];d.gamRow=g.row;d.gamName=g.name;if(k==='gam_collect'){var tt=v('flGTn');d.turn=tt?String(tt).replace(/\D/g,''):((g98Cur(g)||g.shares.filter(function(x){return !x.collectedAt;})[0]||{}).turn||'');d.from=lnTrim(c.who)||String(c.person||'').replace(/\*+/g,' ').replace(/\s+/g,' ').trim();}}
  else if(k==='cred_pay'){var cr=FL.creds.filter(function(x){return x.row===+v('flC');})[0];d.credRow=cr.row;d.credName=cr.name;}
  return d;}
 function flSave(btn){if(!FL||!FL.kind){toast('اختار',1);return;}var d=flData();if(!d)return;var c=FL.ctx,done=function(){closeM();if(QS)closeQuick();renderAll();};
- if(c.smsRow){if(d.flow==='loan_new')guard(btn,'confirmBankSms',[c.smsRow,{type:'سلفة',person:d.person,loanType:c.dir==='in'?'عليا':'عليه'}],done);else guard(btn,'confirmBankSms',[c.smsRow,{type:'flow',flow:d.flow,loanRow:d.loanRow,person:d.person,net:d.net,extra:d.extra,gamRow:d.gamRow,gamName:d.gamName,turn:d.turn,credRow:d.credRow,credName:d.credName}],done);}
+ if(c.smsRow){if(d.flow==='loan_new')guard(btn,'confirmBankSms',[c.smsRow,{type:'سلفة',person:d.person,loanType:c.dir==='in'?'عليا':'عليه'}],done);else guard(btn,'confirmBankSms',[c.smsRow,{type:'flow',flow:d.flow,loanRow:d.loanRow,person:d.person,net:d.net,extra:d.extra,gamRow:d.gamRow,gamName:d.gamName,turn:d.turn,from:d.from,credRow:d.credRow,credName:d.credName}],done);}
  else if(c.txn)guard(btn,'convertTxnToFlow',[c.txn.row,c.txn.sig,d],done);
  else guard(btn,'recordFlow',[d],done);}
 function flowFromQuick(){if(!QS)return;
@@ -1559,8 +1559,8 @@ function tdLbl(g){return g[0]==='wife'?(S.wifeName||'الزوجة'):g[1];}
 function tdGrp(x){return x.k==='bank'?'bank':x.k==='wife'?'wife':x.k==='buy'?'buy':x.rec?'rec':x.p===0?'urgent':x.p===3?'info':'soon';}
 function tdScan(d){var it=todayItems(d),G={},tot=0;TD_G.forEach(function(g){G[g[0]]={g:g,items:[],n:0};});
   it.forEach(function(x){var g=G[tdGrp(x)];g.items.push(x);g.n++;});
-  var bi=d.bankInbox||{},rv=bi.review||[],un=rv.filter(function(x){return x.unknown;}).length,dbl=(bi.doubles||[]).length,mt=(bi.matched||[]).length,uk=(bi.unk||[]).length;
-  G.bank.n+=(bi.pending||0)+dbl+un+uk;G.bank.box=!!(bi.pending||mt||dbl||bi.wifeN||rv.length||uk);
+  var bi=d.bankInbox||{},rv=bi.review||[],un=rv.filter(function(x){return x.unknown;}).length,dbl=(bi.doubles||[]).length,mt=(bi.matched||[]).length,uk=(bi.unk||[]).filter(function(x){return !x.nb;}).length;   /* ✔ v23.99: اللي مش شبه البنك مابتتعدّش */
+  G.bank.n+=(bi.pending||0)+dbl+un+uk;G.bank.box=!!(bi.pending||mt||dbl||bi.wifeN||rv.length||uk||(bi.unk||[]).length);
   TD_G.forEach(function(g){tot+=G[g[0]].n;});
   return {G:G,tot:tot,bi:bi,dbl:dbl,un:un,uk:uk};}
 function tdHas(x,k){return !!(x.n||x.items.length||(k==='bank'&&x.box));}
@@ -1731,7 +1731,7 @@ function bankInboxHtml(){
   var h='<div id="inboxCard" class="card bxc"><div class="bxh"><div><div class="bxh-t">رسايل البنك</div><div class="bxh-s">'+(bi.pending?'محتاجة قرار منك':bi.wifeN?'رسايل الفيزا مستنية '+esc(c65WN()):dbl.length?'فيه عمليات اتسجلت مرتين':unk.length?'فيه رسايل مافهمتهاش':'كله متسجل')+'</div></div>'+(bi.pending?'<span class="bxh-n">'+bi.pending+'</span>':'')+'</div>';
   /* ✔ v23.52: فحص اللي فات — رسايل اتسجلت مرتين قبل التصليح */
   if(dbl.length)h+='<button class="bx-dbl" onclick="openSmsDoubles()">'+bxSvg('same',18)+'<span>'+(dbl.length===1?'عملية اتسجلت مرتين':dbl.length+' عمليات اتسجلت مرتين')+' من رسايل البنك</span><i>راجعها ›</i></button>';
-  if(unk.length)h+='<button class="bx-dbl w90-q" onclick="w90Unk()"><span aria-hidden="true">❓</span><span>'+(unk.length===1?'رسالة مافهمتهاش':unk.length+' رسايل مافهمتهاش')+' — علّمهالي مرة</span><i>افتح ›</i></button>';   /* ✔ v23.90 */
+  if(unk.length){var _u99=unk.filter(function(x){return !x.nb;}).length,_n99=unk.length-_u99;h+='<button class="bx-dbl w90-q" onclick="w90Unk()"><span aria-hidden="true">❓</span><span>'+(_u99?(_u99===1?'رسالة مافهمتهاش':_u99+' رسايل مافهمتهاش')+' — علّمهالي مرة':(_n99===1?'رسالة':_n99+' رسايل')+' مش شبه رسايل البنك — شوفها')+'</span><i>افتح ›</i></button>';}   /* ✔ v23.90 */
   var bxEach=function(m){if(m.gn){h+=w90Gn(m);return;}   /* ✔ v23.65: الكارت بتاع الرسالة الواحدة — بيتنده تحت (رسايلك · رسايل الفيزا عند غادة) */
     var acc=m.account||'',k=m.kind,amt=Number(m.amount)||0,party=(k==='account_credit'||k==='transfer_out'||k==='account_transfer')?(m.party||''):'',mer=m.merchant||'',isAT=k==='account_transfer';
     var inward=k==='account_credit'||k==='atm_deposit'||k==='card_payment_confirm';
@@ -1775,8 +1775,8 @@ function bankInboxHtml(){
       else if(c62pp)o+=bxOpt('link','اربط بطاقة الأهلي بحساب','مرة واحدة · تحويلاتها الجاية تتعرف لوحدها',function(){pickAcc('بطاقة الأهلي المدفوعة مقدماً بتاعة أنهي حساب؟',function(a){guard(null,'linkSmsAccount',[row,a]);});},'pri');
       else if(m.tpl)o+=bxOpt('link','اربط '+(m.bk?'رسايل '+m.bk:'الرسايل دي')+' بحساب','مرة واحدة · الجاية تتعرف لوحدها',function(){pickAcc((m.bk?'رسايل '+m.bk:'الرسايل دي')+' تبع أنهي حساب؟',function(a){guard(null,'linkSmsAccount',[row,a]);},0,w90Nw(m));},'pri');   /* ✔ v23.90: صيغة متعلمة من غير رقم (محفظة) */   /* ✔ v23.62: التحويل اللحظي من بطاقة الأهلي مفيهوش رقم */
       o+=inward||k==='card_refund'?bxOpt('in','دخل','اختار الحساب والفئة',asInc)+bxOpt('bag','مصروف','اختار الحساب والفئة',asExp):bxOpt('bag','مصروف','اختار الحساب والفئة',asExp)+bxOpt('in','دخل','اختار الحساب والفئة',asInc);}
-    else if(k==='account_credit'){
-      o+=bxOpt('wallet','دخل','مرتب أو شغل',asInc,hi);
+    else if(k==='account_credit'){var _g98=g98BxOpts(row,amt,m,party);o+=_g98;   /* ✔ v23.98: انت في دورك ← «قبض الجمعية» أول اختيار */
+      o+=bxOpt('wallet','دخل','مرتب أو شغل',asInc,_g98?'':hi);
       if(inv&&inv!==acc)o+=bxOpt('chart','من '+inv,'سحب استثمار',function(){bxSend(row,{type:'تحويل',account:inv,toAccount:acc});});
       o+=bxOpt('swap','من حساب ليا','تحويل داخلي',function(){pickAcc('جاي من أنهي حساب؟',function(a){bxSend(row,{type:'تحويل',account:a,toAccount:acc});},1);});
       o+=bxOpt('users','سلفة أو جمعية','رجّعلي · اقترضت · قبضت',function(){flowModal({dir:'in',amount:amt,account:acc,date:m.date,person:party,who:m.who||'',smsRow:row});});
@@ -2767,12 +2767,12 @@ function gamTabHtml(o){
   if(done.length)h+='<details class="card more"><summary>جمعيات خلصت ('+done.length+')</summary>'+done.map(function(g){return '<div class="item"><div class="info"><div class="n">'+esc(g.name)+'</div><div class="m">'+g.count+' '+(g.count>1?'أسماء':'اسم')+' · '+f(g.monthly)+' × '+g.people+'</div></div><button class="btn sm gh" onclick="confirmDo(\'حذف '+ejs(g.name)+'؟\',\'deleteGamaa\',['+g.row+',\''+ejs(g.name)+'\'])">حذف</button></div>';}).join('')+'</details>';
   return h;}
 function gamCard(g){
-  var left=g.people-g.paid,pend=g.pendingCollect||[];
+  var left=g.people-g.paid,pend=(g.pendingCollect||[]).filter(function(t){return !g98Live(g,t);});   /* ✔ v23.98: الدور الشغّال ليه شريط لوحده */
   var h='<div class="card gm"><div class="gm-h"><div><div class="gm-n">'+esc(g.name)+'</div><div class="mini">'+(g.count>1?'<b>'+g.count+' أسماء</b> · ':'')+f(g.monthly)+' للاسم × '+g.people+' دور</div></div><div class="gm-m"><div class="l">قسطك الشهري</div><b>'+f(g.myMonthly)+'</b></div></div>'+
     '<div class="prog" style="margin:10px 0 4px"><i style="width:'+g.pct+'%"></i></div><div class="mini" style="display:flex;justify-content:space-between"><span>دفعت '+g.paid+' من '+g.people+' ('+f(g.paidTotal)+')</span><span>'+(left>0?'باقي '+left+' · الجاي '+dshort(g.nextPay):'خلصت الأقساط ✓')+'</span></div>'+
-    '<div class="gm-t">'+g.shares.map(function(x){var st=x.collectedAt?'ok':(x.due?'due':'');return '<div class="gm-s '+st+'"><b>دور '+x.turn+'</b><span>'+(x.collectedAt?'✓ قبضت '+dshort(x.collectedAt):x.due?'دورك عدّى — سجّل القبض':dshort(x.date))+'</span><span class="mini">'+f(g.payoutEach)+'</span></div>';}).join('')+'</div>'+
+    '<div class="gm-t">'+g.shares.map(function(x){var st=x.collectedAt?'ok':(x.due?'due':'');return '<div class="gm-s '+st+'"><b>دور '+x.turn+'</b><span>'+(x.collectedAt?'✓ قبضت '+dshort(x.collectedAt)+(x.kept?' · اسمك اتحسب':''):x.recv>0?'اتقبض '+f(x.recv)+' · فاضل '+f(x.left):x.due?'دورك عدّى — سجّل القبض':dshort(x.date))+'</span><span class="mini">'+f(g.payoutEach)+'</span></div>';}).join('')+'</div>'+
     (pend.length?'<div class="warn" style="margin-top:8px;font-size:12.5px">دور '+pend.join(' و ')+' عدّى ومتسجلش إنك قبضت — سجّله عشان رصيدك يبقى مظبوط</div>':'')+
-    '<div class="gm-a">'+(left>0?'<button class="btn sm" onclick="openGamPay('+g.row+',\''+ejs(g.name)+'\')">دفع قسط</button>':'')+(g.nextTurn?'<button class="btn sm o" onclick="openGamCollect('+g.row+',\''+ejs(g.name)+'\')">قبض</button>':'')+'<button class="btn sm gh" onclick="openGam('+g.row+')">تعديل</button><button class="btn sm gh" style="color:var(--red)" onclick="confirmDo(\'حذف '+ejs(g.name)+'؟\',\'deleteGamaa\',['+g.row+',\''+ejs(g.name)+'\'])">×</button></div>'+
+    g98Prog(g)+'<div class="gm-a">'+(left>0?'<button class="btn sm" onclick="openGamPay('+g.row+',\''+ejs(g.name)+'\')">دفع قسط</button>':'')+(g.nextTurn&&!g98Cur(g)?'<button class="btn sm o" onclick="g98Open('+g.row+',\''+ejs(g.name)+'\')">قبض</button>':'')+'<button class="btn sm gh" onclick="openGam('+g.row+')">تعديل</button><button class="btn sm gh" style="color:var(--red)" onclick="confirmDo(\'حذف '+ejs(g.name)+'؟\',\'deleteGamaa\',['+g.row+',\''+ejs(g.name)+'\'])">×</button></div>'+
     (g.notes?'<div class="mini" style="margin-top:6px">'+esc(g.notes)+'</div>':'')+'</div>';
   return h;}
 function gamBy(row){return (S.oblig.gamaat||[]).filter(function(x){return x.row===row;})[0];}
@@ -3428,9 +3428,9 @@ function recNextN(R,n){var t=new Date(),out=[],h=t.getHours(),timed=R.freq==='ي
 function recPerMonth(R){return R.freq==='يومي'?30.44:R.freq==='أسبوعي'?R.days.length*4.345:R.freq==='سنوي'?1/12:1;}
 function recDayTxt(d){var t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),k=Math.round((d-a)/86400000);return (k===0?'النهاردة':k===1?'بكرة':REC_WN[d.getDay()])+' '+d.getDate()+' '+REC_MN[d.getMonth()]+(d.getFullYear()!==t.getFullYear()?' '+d.getFullYear():'');}
 function openAcc(){openM('<div class="mh"><h3>➕ حساب</h3><button class="x" onclick="closeM()">×</button></div>'+fgIn('aN','الاسم','')+fgSel('aT','النوع',['كاش','بنك','محفظة إلكترونية','كريدت كارد','استثمار','أخرى'],'بنك')+'<div class="row2">'+fgIn('aO','الرصيد الافتتاحي <span class="mini">(الكارت: الدين بالسالب)</span>','0','','number')+fgIn('aL','الحد الائتماني (للكارت)','0','','number')+'</div><div class="row2">'+fgSel('aC','العملة',['EGP','USD'],'EGP')+'<div class="fg"><label>اللون</label><input type="color" id="aClr" value="#4f46e5" style="height:46px"></div></div>'+fgIn('aB','أرقام البنك (آخر 4 أرقام، بفاصلة)','','9123, 4519')+'<div class="row2">'+fgIn('aMin','حد أدنى % (كارت)','','5','number')+fgIn('aStmt','يوم الكشف (كارت)','','26','number')+'</div><button class="btn" onclick="guard(this,\'addAccount\',[{name:v(\'aN\'),type:v(\'aT\'),opening:v(\'aO\'),limit:v(\'aL\'),currency:v(\'aC\'),color:v(\'aClr\'),bankIds:v(\'aB\'),minPct:v(\'aMin\'),statementDay:v(\'aStmt\')}],function(){closeM();renderAll();})">إضافة</button>');}
-function openEditAcc(row){var a=S.accounts.filter(function(x){return x.row===row;})[0];if(!a)return;openM('<div class="mh"><h3>✏️ '+esc(a.name)+'</h3><button class="x" onclick="closeM()">×</button></div>'+fgIn('eaName','الاسم',a.name)+fgSel('eaType','النوع',['كاش','بنك','محفظة إلكترونية','كريدت كارد','استثمار','أخرى'],a.type)+'<div class="row2">'+fgIn('eaOpen','الرصيد الافتتاحي'+(a.isCredit?' <span class="mini">(الدين بالسالب)</span>':''),a.opening,'','number')+fgIn('eaLim','الحد الائتماني',a.limit||0,'','number')+'</div><div class="row2">'+fgSel('eaCur','العملة',['EGP','USD'],a.currency)+'<div class="fg"><label>اللون</label><input type="color" id="eaClr" value="'+esc(a.color||'#4f46e5')+'" style="height:46px"></div></div>'+fgIn('eaBank','أرقام البنك (زي ما بتيجي في الرسالة)',a.bankIds||'','9123, 4519')+'<div class="row2">'+fgIn('eaMin','حد أدنى % (كارت)',a.minPct?Math.round(a.minPct*10000)/100:'','5','number')+fgIn('eaStmt','يوم الكشف (كارت)',a.statementDay||'','26','number')+'</div>'+
+function openEditAcc(row){var a=S.accounts.filter(function(x){return x.row===row;})[0];if(!a)return;openM('<div class="mh"><h3>✏️ '+esc(a.name)+'</h3><button class="x" onclick="closeM()">×</button></div>'+fgIn('eaName','الاسم',a.name)+fgSel('eaType','النوع',['كاش','بنك','محفظة إلكترونية','كريدت كارد','استثمار','أخرى'],a.type)+'<div class="row2">'+fgIn('eaOpen','الرصيد الافتتاحي'+(a.isCredit?' <span class="mini">(الدين بالسالب)</span>':''),a.opening,'','number')+fgIn('eaLim','الحد الائتماني',a.limit||0,'','number')+'</div><div class="row2">'+fgSel('eaCur','العملة',['EGP','USD'],a.currency)+'<div class="fg"><label>اللون</label><input type="color" id="eaClr" value="'+esc(a.color||'#4f46e5')+'" style="height:46px"></div></div>'+fgIn('eaBank','أرقام البنك (زي ما بتيجي في الرسالة)',a.bankIds||'','9123, 4519')+fgIn('eaWords','أو بكلمة في الرسالة (اختياري)',a.smsWords||'','فودافون كاش، CIB')+'<div class="mini" style="margin:-6px 0 10px">لو الرسالة مفيهاش رقم، أي رسالة فيها الكلمة دي تروح الحساب ده</div>'+'<div class="row2">'+fgIn('eaMin','حد أدنى % (كارت)',a.minPct?Math.round(a.minPct*10000)/100:'','5','number')+fgIn('eaStmt','يوم الكشف (كارت)',a.statementDay||'','26','number')+'</div>'+
     (a.isCredit?'<div class="row2">'+fgIn('eaGrace','أيام السماح بعد الكشف',a.graceDays||'','21','number')+fgIn('eaLate','فايدة التأخير الشهرية %',a.lateRate||'','2.5','number')+'</div><div class="mini" style="margin:-6px 0 10px">📋 بنك مصر (01/09/2026): فترة السماح ≈ 56 يوم · الحد الأدنى 5% · العائد المدين <b>4% شهرياً</b> (الإسلامية 20.55% سنوياً) · غرامة تأخير 75ج · تجاوز الحد 75ج.<br>⚠️ السحب النقدي مالوش فترة سماح — العائد من يوم السحب + عمولة 2% (حد أدنى 15ج).</div>':'')+fgSel('eaVis','الرؤية',['الكل','أنا فقط'],a.visibility)+'<button class="btn" onclick="saveAcc(this,'+row+',\''+ejs(a.name)+'\')">💾 حفظ</button><button class="btn r" style="margin-top:8px" onclick="confirmDo(\'حذف الحساب؟\',\'deleteAccount\',['+row+',\''+ejs(a.name)+'\'],function(){closeM();renderAll();})">🗑️ حذف</button>');}
-function saveAcc(btn,row,old){guard(btn,'updateAccount',[row,old,{name:v('eaName'),type:v('eaType'),opening:v('eaOpen'),limit:v('eaLim'),currency:v('eaCur'),color:v('eaClr'),bankIds:v('eaBank'),minPct:v('eaMin'),statementDay:v('eaStmt'),graceDays:v('eaGrace'),lateRate:v('eaLate'),visibility:v('eaVis')}],function(){closeM();renderAll();});}
+function saveAcc(btn,row,old){guard(btn,'updateAccount',[row,old,{name:v('eaName'),type:v('eaType'),opening:v('eaOpen'),limit:v('eaLim'),currency:v('eaCur'),color:v('eaClr'),bankIds:v('eaBank'),smsWords:v('eaWords'),minPct:v('eaMin'),statementDay:v('eaStmt'),graceDays:v('eaGrace'),lateRate:v('eaLate'),visibility:v('eaVis')}],function(){closeM();renderAll();});}
 /* ═══ ✔ v23.22: التحويل — بعت أو استلمت (إنستاباي · بنكي · فودافون كاش · محفظة · كاش) لأي غرض ═══ */
 var XP={out:[['expense','🛍️','دفعت تمن حاجة','محل · خدمة · فاتورة · أي مصروف','مصروف'],['gift','🎁','هدية أو مساعدة','عيدية · مساعدة لحد · مناسبة','مصروف'],['loan_new','🤝','سلّفت حد','الفلوس دي ليك عنده','' ],['loan_pay','💸','سددت دين عليا','بترجّع فلوس اقترضتها',''],['gam_pay','👥','قسط جمعية','',''],['cred_pay','📄','قسط تقسيط','محل · فاليو · أمان…',''],['own','🔄','لحساب ليا','بنك · محفظة · كاش · سداد كريدت · استثمار','']],
  in:[['income','💼','دخل','مرتب · شغل · بيع حاجة','دخل'],['gift','🎁','هدية جاتلي','عيدية · مساعدة','دخل'],['refund','↩️','استرداد فلوس','مرتجع من محل أو خدمة — بيقلّل مصروف فئته','مصروف'],['loan_pay','💰','رجّعلي سلفة','حد بيرجّعلك فلوس سلّفتها',''],['loan_new','🤝','اقترضت من حد','الفلوس دي عليك ليه',''],['gam_collect','👥','قبضت جمعية','',''],['own','🔄','من حساب ليا','بنك · محفظة · كاش · سحب استثمار','']]};
@@ -3448,7 +3448,7 @@ function qsXferRows(q,ai,ti){var h='',out=q.dir!=='in',p=xpOf(q.dir,q.purpose);
   if(k==='own')h+=qsRow(ti[0],ti[1],out?'إلى حساب':'من حساب',esc(q.to||'مطلوب'),!q.to,"qsPickAcc('to')")+qsRcvRow(q,out?q.acc:q.to,out?q.to:q.acc);
   else if(p[4]){var co=(S.categories||[]).filter(function(c){return c.name===q.xcat&&c.type===p[4];})[0];h+=qsRow(co?esc(co.icon||'📁'):'?',co?'var(--pri)':'var(--txt2)','الفئة',q.xcat?esc(q.xcat):'مطلوب',!q.xcat,'qsPickCat()');}
   else if(k==='loan_pay'){var l=qsLoans().filter(function(x){return x.row===q.loanRow;})[0];h+=qsRow('🤝','#16a34a','أنهي سلفة',l?esc(l.person)+' · باقي '+f(l.left):'مطلوب',!l,'qsPickLoan()');}
-  else if(k==='gam_pay'||k==='gam_collect'){var g=qsGams().filter(function(x){return x.row===q.gamRow;})[0];h+=qsRow('👥','#7c3aed','أنهي جمعية',g?esc(g.name)+(k==='gam_collect'&&q.turn?' · دور '+q.turn:''):'مطلوب',!g,'qsPickGam()');}
+  else if(k==='gam_pay'||k==='gam_collect'){var g=qsGams().filter(function(x){return x.row===q.gamRow;})[0];h+=qsRow('👥','#7c3aed','أنهي جمعية',g?esc(g.name)+(k==='gam_collect'&&q.turn?' · دور '+q.turn+g98QsTail(g,q.turn):''):'مطلوب',!g,'qsPickGam()');}
   else if(k==='cred_pay'){var cr=qsCreds().filter(function(x){return x.row===q.credRow;})[0];h+=qsRow('📄','#ea580c','أنهي تقسيط',cr?esc(cr.label||cr.name)+' · '+f(cr.monthly):'مطلوب',!cr,'qsPickCred()');}
   if(k!=='own')h+='<div class="qrow" style="cursor:text"><div class="qi" style="background:#64748b">👤</div><div class="ql" style="flex:none">'+(out?'لمين':'من مين')+'</div><input class="qnote" id="qsParty" placeholder="'+(k==='loan_new'?'الاسم (مطلوب)':'اختياري')+'" value="'+esc(q.party||'')+'" oninput="QS.party=this.value;qsValid()" onfocus="qsKp(false)"></div>';}
  var c=xchOf(q.ch);h+=qsRow(c?c[1]:'📲','#0891b2','الطريقة',c?esc(c[2]):'اختار (اختياري)',false,'qsPickCh()');
@@ -3462,12 +3462,12 @@ function qsPickPurpose(){var L=XP[QS.dir==='in'?'in':'out'];var h='<div class="q
 function qsSetPurpose(k){var q=QS;q.purpose=k;if(!q._chT)q.ch=k==='own'?'':xchDef(q.acc);   /* لحساب ليا: غالباً من غير رسوم (سحب · سداد كارت) — تختار الطريقة لو فيه */var p=xpOf(q.dir,k);q.xct=p&&p[4]?p[4]:'';if(p&&p[4]){var ok=(S.categories||[]).some(function(c){return c.name===q.xcat&&c.type===p[4];});if(!ok)q.xcat=k==='gift'?(q.dir==='in'?'هدايا مالية':'هدايا ومناسبات'):'';}
  if(k==='loan_pay'){var L=qsLoans();if(L.length===1){q.loanRow=L[0].row;if(!q.party)q.party=L[0].person;if(!q.amt)q.amt=String(L[0].left);}}if(k==='gam_pay'||k==='gam_collect'){var G=qsGams();if(G.length===1){q.gamRow=G[0].row;qsGamTurn(G[0]);if(k==='gam_pay'&&!q.amt)q.amt=String(G[0].myMonthly);}}if(k==='cred_pay'){var C=qsCreds();if(C.length===1){q.credRow=C[0].row;if(!q.amt)q.amt=String(C[0].monthly);}}
  qsPickClose();drawQuick();}
-function qsGamTurn(g){if(QS.purpose!=='gam_collect'||!g)return;var o=(g.shares||[]).filter(function(x){return !x.collectedAt;});QS.turn=o.length?o[0].turn:'';if(!QS.amt&&g.payoutEach)QS.amt=String(g.payoutEach);}
+function qsGamTurn(g){if(QS.purpose!=='gam_collect'||!g)return;var o=(g.shares||[]).filter(function(x){return !x.collectedAt;});var _c=g98Cur(g)||o[0];QS.turn=_c?_c.turn:'';if(!QS.amt&&_c)QS.amt=String(_c.left>0?_c.left:g.payoutEach);}
 function qsPickList(title,items,cur,fn){var h='<div class="qph"><b>'+title+'</b><span class="qok" onclick="qsPickClose()">تم</span></div><div class="qgrp">'+items.map(function(x){return '<div class="qrow" onclick="'+fn+'('+x.v+')"><div class="ql">'+x.t+(x.s?'<div class="mini" style="font-weight:500">'+x.s+'</div>':'')+'</div>'+(cur===x.v?'<span class="qok">✓</span>':'')+'</div>';}).join('')+'</div>';qsPickOpen(h);}
 function qsPickLoan(){qsPickList('أنهي سلفة؟',qsLoans().map(function(l){return {v:l.row,t:esc(l.person),s:'باقي '+f(l.left)+(l.dueDate?' · ميعادها '+esc(l.dueDate):'')};}),QS.loanRow,'qsSetLoan');}
 function qsSetLoan(r){QS.loanRow=r;var l=qsLoans().filter(function(x){return x.row===r;})[0];if(l&&!QS.party)QS.party=l.person;if(l&&!QS.amt)QS.amt=String(l.left);qsPickClose();drawQuick();}
-function qsPickGam(){var out=QS.dir!=='in',items=[];qsGams().forEach(function(g){if(out)items.push({v:g.row,t:esc(g.name),s:'قسطك '+f(g.myMonthly)+' · اتدفع '+g.paid+' من '+g.people});else (g.shares||[]).filter(function(x){return !x.collectedAt;}).forEach(function(x){items.push({v:g.row*1000+x.turn,t:esc(g.name)+' · دور '+x.turn,s:'القبض '+f(g.payoutEach)});});});qsPickList('أنهي جمعية؟',items,out?QS.gamRow:(QS.gamRow*1000+(+QS.turn||0)),'qsSetGam');}
-function qsSetGam(v){var out=QS.dir!=='in',row=out?v:Math.floor(v/1000),g=qsGams().filter(function(x){return x.row===row;})[0];QS.gamRow=row;if(!out)QS.turn=v%1000;if(g){if(out&&!QS.amt)QS.amt=String(g.myMonthly);if(!out&&!QS.amt)QS.amt=String(g.payoutEach);}qsPickClose();drawQuick();}
+function qsPickGam(){var out=QS.dir!=='in',items=[];qsGams().forEach(function(g){if(out)items.push({v:g.row,t:esc(g.name),s:'قسطك '+f(g.myMonthly)+' · اتدفع '+g.paid+' من '+g.people});else (g.shares||[]).filter(function(x){return !x.collectedAt;}).forEach(function(x){items.push({v:g.row*1000+x.turn,t:esc(g.name)+' · دور '+x.turn,s:(x.recv>0?'اتقبض '+f(x.recv)+' · ':'')+'فاضل '+f(x.left!=null?x.left:g.payoutEach)});});});qsPickList('أنهي جمعية؟',items,out?QS.gamRow:(QS.gamRow*1000+(+QS.turn||0)),'qsSetGam');}
+function qsSetGam(v){var out=QS.dir!=='in',row=out?v:Math.floor(v/1000),g=qsGams().filter(function(x){return x.row===row;})[0];QS.gamRow=row;if(!out)QS.turn=v%1000;if(g){if(out&&!QS.amt)QS.amt=String(g.myMonthly);if(!out&&!QS.amt){var _s=g98Sh(g,QS.turn);QS.amt=String(_s&&_s.left>0?_s.left:g.payoutEach);}}qsPickClose();drawQuick();}
 function qsPickCred(){qsPickList('أنهي تقسيط؟',qsCreds().map(function(c){return {v:c.row,t:esc(c.label||c.name),s:'قسط '+f(c.monthly)+' · '+c.paid+'/'+c.count};}),QS.credRow,'qsSetCred');}
 function qsSetCred(r){QS.credRow=r;var c=qsCreds().filter(function(x){return x.row===r;})[0];if(c&&!QS.amt)QS.amt=String(c.monthly);qsPickClose();drawQuick();}
 function qsPickCh(){var amt=+QS.amt||0,out=QS.dir!=='in';var h='<div class="qph"><b>اتحوّلت إزاي؟</b><span class="qok" onclick="qsPickClose()">تم</span></div><div class="qgrp">'+XCH.map(function(x){var fe=out?xferFeeUI(x[0],amt):0;return '<div class="qrow" onclick="QS.ch=\''+x[0]+'\';QS._chT=1;QS.feeEdit=null;qsPickClose();drawQuick()"><div class="qi" style="background:var(--field);font-size:18px">'+x[1]+'</div><div class="ql">'+esc(x[2])+(out?'<div class="mini" style="font-weight:500">'+(fe>0?'رسوم '+f(fe)+' ج':'من غير رسوم')+'</div>':'')+'</div>'+(QS.ch===x[0]?'<span class="qok">✓</span>':'')+'</div>';}).join('')+'<div class="qrow" onclick="QS.ch=\'\';QS._chT=1;qsPickClose();drawQuick()"><div class="ql" style="color:var(--txt2)">مش مهم / من غير رسوم</div></div></div><div class="mini" style="margin:8px 4px">الرسوم من ⚙️ عام ← رسوم التحويلات.</div>';qsPickOpen(h);}
@@ -5789,7 +5789,7 @@ var W91TO={card_payment:'رقم الكارت اللي اتسدد',account_transf
 function w91Roles(T){var R=[['amt','المبلغ','var(--green)',1],['dg','رقم الكارت أو الحساب','var(--blue)',0],['av','الرصيد بعد العملية','var(--amber)',0]];if(W91TO[T.kind])R.splice(2,0,['to',W91TO[T.kind],'var(--pri)',1]);return R;}
 function w90Teach(row){openM('<div class="mh"><h3>🧠 علّمني الصيغة دي</h3><button class="x" onclick="closeM()" aria-label="اقفل">×</button></div><div class="loader"><div class="spin"></div></div>');
   call('getSmsTeach',[row],function(r){if(!r||r.ok===false){toast(r&&r.msg||'خطأ',1);closeM();return;}var g=r.g||{};
-    W90T={row:row,r:r,sel:{amt:g.amt>-1?g.amt:-1,dg:g.dg>-1?g.dg:-1,av:g.av>-1?g.av:-1,to:g.to>-1?g.to:-1},kind:g.kind||'',act:'amt',ok2:0,no2:0};W90T.act=w91Next(W90T);w90TDraw();});}
+    W90T={row:row,r:r,sel:{amt:g.amt>-1?g.amt:-1,dg:g.dg>-1?g.dg:-1,av:g.av>-1?g.av:-1,to:g.to>-1?g.to:-1},kind:g.kind||'',act:'amt',ok2:0,no2:0};w99Init(W90T);W90T.act=w91Next(W90T);w90TDraw();});}
 function w91Next(T){var L=w91Roles(T).map(function(x){return x[0];});return L.filter(function(k){return T.sel[k]<0;})[0]||'';}
 function w91Prev(T){var K=T.r.toks||[],t=T.r.text||'',v=function(k){var i=T.sel[k];return i>-1&&K[i]?t.slice(K[i].s,K[i].e):'';};if(T.sel.amt<0||!T.kind)return '';
   var mer=document.getElementById('w90M'),m=mer?mer.value.trim():(T.mer!=null?T.mer:(T.r.g&&T.r.g.mer||'')),inw=w90In(T.kind),p=[(W90L[T.kind]||'')+' '+v('amt')+' ج'];
@@ -5800,21 +5800,21 @@ function w90TDraw(){var T=W90T;if(!T)return;var r=T.r,t=r.text||'',K=r.toks||[],
   if(r.fx){openM('<div class="mh"><h3>💱 رسالة بعملة تانية</h3><button class="x" onclick="closeM()" aria-label="اقفل">×</button></div><div class="w90-msg">'+esc(t)+'</div><div class="warn" style="margin-bottom:12px">الرسالة دي مش بالجنيه — سجّلها بإيدك بالمبلغ اللي اتخصم بالجنيه من كشف البنك</div><button class="btn gh" onclick="guard(this,\'smsNotTxn\',['+T.row+',0],function(){closeM();})">تمام · شيلها</button>');return;}
   K.forEach(function(k,i){mh+=esc(t.slice(pos,k.s));var cls=T.sel.amt===i?' amt':T.sel.dg===i?' dg':T.sel.av===i?' av':T.sel.to===i?' to':'';
     mh+=(k.c==='n'||k.c==='m')?'<button type="button" class="w90-c'+cls+'" onclick="w90Pick('+i+')">'+esc(t.slice(k.s,k.e))+'</button>':esc(t.slice(k.s,k.e));pos=k.e;});mh+=esc(t.slice(pos));
-  var rs=w91Roles(T).map(function(x){var i=T.sel[x[0]],val=i>-1&&K[i]?t.slice(K[i].s,K[i].e):'';return '<button type="button" class="w90-r'+(T.act===x[0]?' on':'')+'" onclick="w90Act(\''+x[0]+'\')"><i style="background:'+x[2]+'"></i><b>'+x[1]+(x[3]?'':' <small style="font-weight:500;color:var(--txt2)">(لو موجود)</small>')+'</b>'+(val?'<span>'+esc(val)+'</span><u onclick="event.stopPropagation();w90Clr(\''+x[0]+'\')" aria-label="شيل">×</u>':'<em>'+(T.act===x[0]?'دوس على رقم من الرسالة':'—')+'</em>')+'</button>';}).join('');
+  var rs=w91Roles(T).map(function(x){var i=T.sel[x[0]],val=i>-1&&K[i]?t.slice(K[i].s,K[i].e):'';return '<button type="button" class="w90-r'+(T.act===x[0]?' on':'')+'" onclick="w90Act(\''+x[0]+'\')"><i style="background:'+x[2]+'"></i><b>'+x[1]+(x[3]?'':' <small style="font-weight:500;color:var(--txt2)">(لو موجود)</small>')+'</b>'+(val?'<span>'+esc(val)+'</span><u onclick="event.stopPropagation();w90Clr(\''+x[0]+'\')" aria-label="شيل">×</u>':'<em>'+(T.act===x[0]?(x[3]?'دوس على رقم من الرسالة':'دوس على الرقم لو موجود — مفيش؟ سيبه'):'—')+'</em>')+'</button>';}).join('');
   var ks=W90K.map(function(k){return '<button type="button" class="w90-k'+(T.kind===k[0]?' on':'')+'" onclick="w90Kind(\''+k[0]+'\')">'+k[1]+'</button>';}).join('');
   var mer=T.mer!=null?T.mer:(r.g&&r.g.mer||'');
   openM('<div class="mh"><h3>🧠 علّمني الصيغة دي'+(r.bk?' · '+esc(r.bk):'')+'</h3><button class="x" onclick="closeM()" aria-label="اقفل">×</button></div>'+
     '<div class="mini" style="margin-bottom:6px">اختار الخانة، وبعدين دوس على الرقم بتاعها في الرسالة</div><div class="w90-msg">'+mh+'</div>'+
-    '<div class="w90-rs">'+rs+'</div><div class="w90-lb">نوع العملية</div><div class="w90-ks">'+ks+'</div>'+
+    '<div class="w90-rs">'+rs+'</div><div class="w90-lb">نوع العملية</div><div class="w90-ks">'+ks+'</div>'+w99AccHtml(T)+   /* ✔ v23.99: الحساب جوّه «علّمني» */
     fgIn('w90M','المكان أو الشخص (لو موجود)',mer,'مثلاً CARREFOUR أو اسم اللي حوّل')+'<div class="mini" style="margin:-6px 0 12px">لو مكتوب في الرسالة هيتغيّر مع كل رسالة · لو كتبت اسم من عندك هيتحط على كل رسايل الشكل ده</div>'+
     '<div id="w91Pv">'+w91Prev(T)+'</div>'+
     '<button class="btn" id="w90Save">'+(T.ok2?'أيوه ده المبلغ — احفظ':'احفظ الصيغة')+'</button><button class="btn gh" id="w91No" style="margin-top:8px">'+(T.no2?'متأكد؟ أي رسالة بنفس الشكل هتتجاهل — دوس تاني':'دي مش معاملة · اتجاهل الشكل ده')+'</button>');
   var mi=document.getElementById('w90M');if(mi)mi.oninput=function(){T.mer=this.value;var pv=document.getElementById('w91Pv');if(pv)pv.innerHTML=w91Prev(T);};
-  document.getElementById('w91No').onclick=function(){if(!T.no2){T.no2=1;w90Keep();w90TDraw();return;}guard(this,'smsNotTxn',[T.row,1],function(){W90T=null;closeM();});};
+  document.getElementById('w91No').onclick=function(){if(!T.no2){T.no2=1;w90Keep();w90TDraw();return;}guard(this,'smsNotTxn',[T.row,1],function(){W90T=null;closeM();w100After();});};
   document.getElementById('w90Save').onclick=function(){if(T.sel.amt<0){toast('⚠️ اختار المبلغ — دوس على الرقم بتاعه في الرسالة',1);w90Act('amt');return;}if(!T.kind){toast('⚠️ اختار نوع العملية',1);return;}
     if(W91TO[T.kind]&&T.sel.to<0){toast('⚠️ اختار '+W91TO[T.kind],1);w90Act('to');return;}
     if((K[T.sel.amt]||{}).b&&!T.ok2){T.ok2=1;w90Keep();w90TDraw();return;}
-    guard(this,'smsTeach',[T.row,{amt:T.sel.amt,dg:T.sel.dg>-1?T.sel.dg:null,av:T.sel.av>-1?T.sel.av:null,to:W91TO[T.kind]&&T.sel.to>-1?T.sel.to:null,kind:T.kind,mer:v('w90M')}],function(){W90T=null;closeM();});};}
+    var o99=w99Opts(T);if(!o99)return;guard(this,'smsTeach',[T.row,Object.assign({amt:T.sel.amt,dg:T.sel.dg>-1?T.sel.dg:null,av:T.sel.av>-1?T.sel.av:null,to:W91TO[T.kind]&&T.sel.to>-1?T.sel.to:null,kind:T.kind,mer:v('w90M')},o99)],function(){W90T=null;closeM();w100After();});};}
 function w90Act(k){if(!W90T)return;W90T.act=k;w90Keep();w90TDraw();}
 function w90Clr(k){if(!W90T)return;W90T.sel[k]=-1;W90T.act=k;if(k==='amt')W90T.ok2=0;w90Keep();w90TDraw();}
 function w90Kind(k){if(!W90T)return;W90T.kind=k;if(!W91TO[k])W90T.sel.to=-1;else if(W90T.sel.to<0)W90T.act='to';w90Keep();w90TDraw();}
@@ -5826,11 +5826,14 @@ function w90Pick(i){var T=W90T;if(!T)return;var K=T.r.toks||[];w90Keep();var a=T
 /* «❓ رسايل مفهمتهاش» — «مش معاملة» بتتعلّم الشكل (دوستين) · «سيبها» بتشيل دي بس · «سيبهم كلهم» */
 var W91U={};
 function w90Unk(){var L=(S.bankInbox&&S.bankInbox.unk)||[];if(!L.length){closeM();return;}
-  var h='<div class="mh"><h3>❓ رسايل مفهمتهاش</h3><button class="x" onclick="closeM()" aria-label="اقفل">×</button></div><div class="mini" style="margin-bottom:4px">رسايل بنك جت بشكل أول مرة أشوفه. علّمني الشكل مرة، وأي رسالة جاية زيه هتتقري لوحدها.</div>';
-  L.forEach(function(x){var a=String(x.at||''),c=W91U[x.row];h+='<div class="w90-u"><div class="mini">'+esc(dshort(a.slice(0,10))+(a.length>10?' · '+hm12(a.slice(11)):''))+(x.fx?' · 💱 عملة تانية':'')+'</div><p>'+esc(x.text)+'</p><div class="row2">'+
+  var h='<div class="mh"><h3>❓ رسايل مفهمتهاش</h3><button class="x" onclick="closeM()" aria-label="اقفل">×</button></div><div class="mini" style="margin-bottom:4px">رسايل جت بشكل أول مرة أشوفه. علّمني المبلغ والحساب مرة، وأي رسالة جاية زيها هتتقري لوحدها.</div><button class="btn sm gh" style="margin:4px 0 2px" onclick="w99Log()">📦 كل الرسايل</button>';
+  var L1=L.filter(function(x){return !x.nb;}),L2=L.filter(function(x){return x.nb;});L=L1.concat(L2);var _d99=0;
+  L.forEach(function(x){var a=String(x.at||''),c=W91U[x.row];if(x.nb&&!_d99){_d99=1;h+='<details class="w99-nb"'+(L1.length?'':' open')+'><summary>مش شبه رسايل البنك ('+L2.length+') — ممكن تكون رسايل عادية</summary>';}h+='<div class="w90-u"><div class="mini">'+esc(dshort(a.slice(0,10))+(a.length>10?' · '+hm12(a.slice(11)):''))+(x.fx?' · 💱 عملة تانية':'')+(x.nb?' · مش شبه رسالة بنك':'')+'</div><p dir="auto">'+esc(x.text)+'</p><div class="row2">'+
     (x.fx?'<button class="btn sm gh" onclick="guard(this,\'smsNotTxn\',['+x.row+',0],function(){w90Unk();})">تمام · شيلها</button>':'<button class="btn sm" onclick="w90Teach('+x.row+')">علّمني</button>'+
       (c?'<button class="btn sm gh" onclick="guard(this,\'smsNotTxn\',['+x.row+',1],function(){delete W91U['+x.row+'];w90Unk();})">متأكد؟ الشكل ده هيتجاهل على طول</button>':'<button class="btn sm gh" onclick="W91U['+x.row+']=1;w90Unk()">مش معاملة</button>')+
       '<button class="btn sm gh" onclick="guard(this,\'smsNotTxn\',['+x.row+',0],function(){w90Unk();})">سيبها</button>')+'</div></div>';});
+  if(_d99)h+='</details>';
+  if(S.bankInbox.unkMore)h+='<div class="mini" style="margin-top:8px">و'+S.bankInbox.unkMore+' كمان — في «📦 كل الرسايل»</div>';
   if(L.length>1)h+='<button class="btn gh" style="margin-top:10px" onclick="guard(this,\'smsUnkClear\',[],function(){closeM();})">سيبهم كلهم ('+L.length+')</button>';
   openM(h);}
 /* «📚 صيغ رسايل البنوك» في الإعدادات */
@@ -6202,4 +6205,130 @@ function q97Pay(q){if(q.type!=='مصروف'||q.pre||!q.people)return {mode:'me',
   if(b&&b.share){var box=md.querySelector('div[style*="margin-top:12px"]');if(box)box.insertAdjacentHTML('beforebegin','<button class="btn gh" style="margin-top:10px" onclick="closeM();openTxnByRow('+(+b.anchor)+')">🧾 افتح الشراء كله</button>');}
  }catch(e){}};})();
 /* (S97 END) */
+/* (S98 BEGIN) ✔ v23.98: قبض الجمعية بالتحويلات — كل تحويل بيتجمّع على دورك لحد ما يكمل، والتطبيق يقولك فاضل كام ويتابع معاك */
+document.head.insertAdjacentHTML('beforeend','<style>'+
+ '.g98{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--field)}.g98 .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.g98 .h b{font-size:14px}.g98 .h span{font-size:13px;font-weight:700;color:var(--pri);white-space:nowrap}'+
+ '.g98 .prog{margin:2px 0 6px;background:var(--sep)}.g98 .mini{line-height:1.6}.g98 .gm-a{margin-top:8px}'+
+ '.g98w{padding:9px 11px;border-radius:11px;background:var(--field);font-size:13px;line-height:1.7;margin-bottom:10px}.g98w b{font-variant-numeric:tabular-nums}'+
+'</style>');
+/* الدور اللي شغّال دلوقتي: أول دور ما اتقبضش وجه ميعاده أو جاله تحويلات */
+function g98Cur(g){return ((g&&g.shares)||[]).filter(function(x){return !x.collectedAt&&(x.recv>0||x.due);})[0]||null;}
+function g98Sh(g,t){return ((g&&g.shares)||[]).filter(function(x){return x.turn===+t;})[0]||null;}
+function g98Live(g,t){var c=g98Cur(g);return !!c&&c.turn===+t;}
+function g98Kept(g,x){return x&&g&&x.target<g.payoutEach-0.5;}
+function g98Prog(g){var x=g98Cur(g);if(!x||g.status==='منتهية')return '';var pct=x.target>0?Math.min(100,Math.round((x.recv||0)/x.target*100)):0;
+ return '<div class="g98"><div class="h"><b>قبض دور '+x.turn+'</b><span>'+(x.left>0.5?'فاضل '+f(x.left):'كمل ✓')+'</span></div><div class="prog"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="mini">'+(x.recv>0?'اتقبض '+f(x.recv)+' من '+f(x.target)+(x.n?' · '+x.n+' تحويل':''):'دورك جه — المفروض يجيلك '+f(x.target))+'</div>'+
+  ((x.from||[]).length?'<div class="mini">حوّلوا: '+x.from.map(esc).join('، ')+'</div>':'')+
+  (g98Kept(g,x)?'<div class="mini">اسمك ('+f(g.payoutEach-x.target)+') معاك — بيتحسب قسطك للشهر ده لما القبض يكمل</div>':'')+
+  '<div class="gm-a"><button class="btn sm o" onclick="g98Open('+g.row+',\''+ejs(g.name)+'\','+x.turn+')">جالي تحويل</button>'+(x.recv>0?'<button class="btn sm gh" onclick="g98CloseAsk('+g.row+',\''+ejs(g.name)+'\','+x.turn+')">اقفل على كده</button>':'')+'</div></div>';}
+/* «جالي تحويل» — أي مبلغ، من مين، في أنهي حساب */
+function g98Open(row,name,turn){var g=gamBy(row);if(!g)return;var open=g.shares.filter(function(x){return !x.collectedAt;});if(!open.length){toast('كل أدوارك اتقبضت',1);return;}
+ var x=open.filter(function(s){return s.turn===+turn;})[0]||g98Cur(g)||open[0],acc=cashAcc();
+ openM('<div class="mh"><h3>قبض — '+esc(name)+'</h3><button class="x" onclick="closeM()">×</button></div>'+
+  (open.length>1?'<div class="fg"><label>أنهي دور</label><select id="g98T" onchange="g98Sum('+row+',1)">'+open.map(function(s){return '<option value="'+s.turn+'"'+(s.turn===x.turn?' selected':'')+'>دور '+s.turn+'</option>';}).join('')+'</select></div>':'<input type="hidden" id="g98T" value="'+x.turn+'">')+
+  '<div id="g98S" class="g98w"></div>'+
+  fgIn('g98A','المبلغ اللي جالك',x.left>0?String(x.left):'','','number')+
+  fgIn('g98F','من مين؟ (اختياري)','','اسم اللي حوّل')+
+  '<div class="fg"><label>نزلت في حساب</label><select id="g98C" onchange="document.getElementById(\'g98Dw\').style.display=this.value===\'__pre__\'?\'none\':\'\';">'+acc.map(function(n){return '<option value="'+esc(n)+'"'+(n===g.account?' selected':'')+'>'+esc(n)+'</option>';}).join('')+
+   '<option value="__pre__"'+(x.recv>0?' disabled':'')+'>⏮ قبضتها كلها قبل ما أبدأ التطبيق — من غير حركة فلوس</option></select></div>'+
+  '<div id="g98Dw">'+fgIn('g98D','التاريخ',today(),'','date')+'</div>'+
+  '<button class="btn o" onclick="g98Save(this,'+row+',\''+ejs(name)+'\')">تسجيل</button>');
+ g98Sum(row);}
+function g98Sum(row,reset){var g=gamBy(row),t=+v('g98T'),x=g98Sh(g,t),e=document.getElementById('g98S');if(!g||!x||!e)return;if(reset){var a=document.getElementById('g98A');if(a)a.value=x.left>0?x.left:'';}
+ e.innerHTML=(x.recv>0?'اتقبض <b>'+f(x.recv)+'</b> من <b>'+f(x.target)+'</b> — فاضل <b>'+f(x.left)+'</b>':'المفروض يجيلك <b>'+f(x.target)+'</b>')+
+  (g98Kept(g,x)?'<br>اسمك ('+f(g.payoutEach-x.target)+') معاك وبيتحسب قسطك لما القبض يكمل — ولو جالك المبلغ كله ('+f(g.payoutEach)+') مرة واحدة اكتبه كله':'<br>كل تحويل يتسجل لوحده — والقبض بيكمل لما توصل للمبلغ');}
+function g98Save(btn,row,name){var t=+v('g98T'),acc=v('g98C'),done=function(){closeM();renderAll();};
+ if(acc==='__pre__'){guard(btn,'collectGamaa',[row,name,'__pre__',t,''],done);return;}
+ var a=+String(v('g98A')||'').replace(/,/g,'');if(!(a>0)){toast('اكتب المبلغ',1);return;}
+ guard(btn,'gamReceive',[row,name,{turn:t,amount:a,account:acc,date:v('g98D'),from:v('g98F').trim()}],done);}
+/* «اقفل على كده» — الناقص على حد محوّلش أو راح عليك */
+function g98CloseAsk(row,name,turn){var g=gamBy(row),x=g98Sh(g,turn);if(!g||!x)return;
+ openM('<div class="mh"><h3>اقفل قبض دور '+x.turn+'؟</h3><button class="x" onclick="closeM()">×</button></div>'+
+  '<div class="g98w">اتقبض <b>'+f(x.recv)+'</b> من <b>'+f(x.target)+'</b> — الناقص <b>'+f(x.left)+'</b><br>الدور هيتعلّم اتقبض، والناقص يتسجل على اللي محوّلش في «ليا عند الناس» — أو مصروف لو راح عليك (خصم أو عمولة). رصيدك مش هيتغير</div>'+
+  '<div class="fg"><label>الناقص ده</label><select id="g98As" onchange="document.getElementById(\'g98Pw\').style.display=this.value===\'loan\'?\'\':\'none\';"><option value="loan">حد محوّلش — يتسجل عليه</option><option value="loss">راح عليا — يتسجل مصروف</option></select></div>'+
+  '<div id="g98Pw">'+fgIn('g98P','مين اللي محوّلش؟','','اسم الشخص')+'</div>'+
+  '<div class="fg"><label>الحساب</label><select id="g98CC">'+cashAcc().map(function(n){return '<option value="'+esc(n)+'"'+(n===g.account?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></div>'+
+  fgIn('g98CD','التاريخ',today(),'','date')+
+  '<button class="btn" onclick="g98Close(this,'+row+',\''+ejs(name)+'\','+x.turn+')">اقفل القبض</button>');
+ try{lnDl('g98P');}catch(e){}}
+function g98Close(btn,row,name,turn){var as=v('g98As'),p=v('g98P').trim();if(as==='loan'&&!p){toast('اكتب اسم اللي محوّلش',1);return;}
+ guard(btn,'gamCloseTurn',[row,name,{turn:turn,as:as,person:p,account:v('g98CC'),date:v('g98CD')}],function(){closeM();renderAll();});}
+/* «جت منين؟» و«قبضت جمعية» في الشيت السريع */
+function g98Warn(g,t,a){var x=g98Sh(g,t)||g98Cur(g);if(!x)return '';var full=g98Kept(g,x)&&Math.abs((x.recv||0)+a-g.payoutEach)<=1;
+ if(a>x.left+1&&!full)return '<span style="color:var(--red)">أكبر من اللي فاضل ('+f(x.left)+') بـ '+f(a-x.left)+' — هيسألك الزيادة دي إيه</span>';
+ var after=(x.recv||0)+a,rest=Math.max(0,x.target-after);return 'دور '+x.turn+': '+(x.recv>0?f(x.recv)+' + ':'')+f(a)+' = '+f(after)+' من '+f(full?g.payoutEach:x.target)+(full||rest<=1?' — كده القبض كمل ✓':' — فاضل '+f(rest));}
+function g98QsTail(g,t){var x=g98Sh(g,t);return x&&x.left>0.5?' · فاضل '+f(x.left):'';}
+/* «مستنياك»: الدور الشغّال لحد ما يكمل */
+tiReg(function(d,it){((d.oblig||{}).gamaat||[]).forEach(function(g){if(g.status==='منتهية')return;var x=g98Cur(g);if(!x)return;
+ it.push({p:1,ic:'👥',t:'قبض «'+g.name+'» — دور '+x.turn,m:x.recv>0?'اتقبض '+f(x.recv)+' من '+f(x.target)+' · فاضل '+f(x.left):'دورك جه — المفروض يجيلك '+f(x.target),btn:{label:'سجّل',on:'g98Open('+g.row+',\''+ejs(g.name)+'\','+x.turn+')'}});});});
+/* رسالة تحويل جاي وانت في دورك: أول اختيار «قبض «الجمعية»» بضغطة */
+function g98BxOpts(row,amt,m,party){var out='',n=0;((S.oblig||{}).gamaat||[]).forEach(function(g){if(n>=2||g.status==='منتهية')return;var x=g98Cur(g);if(!x)return;n++;
+ var full=g98Kept(g,x)&&Math.abs((x.recv||0)+amt-g.payoutEach)<=1,over=amt>x.left+1&&!full,who=String((m&&m.who)||party||'').replace(/\*+/g,' ').replace(/\s+/g,' ').trim();
+ out+=bxOpt('users','قبض «'+g.name+'»','دور '+x.turn+' · '+(x.recv>0?'اتقبض '+f(x.recv)+' · ':'')+'فاضل '+f(x.left)+(over?' · أكبر من الفاضل':''),function(){bxSend(row,{type:'flow',flow:'gam_collect',gamRow:g.row,gamName:g.name,turn:x.turn,from:who});},n===1&&!over?'pri':'');});
+ return out;}
+/* (S98 END) */
+/* (S99 BEGIN) ✔ v23.99: «علّمني» فيها الحساب · الحساب بيتعرف بالكلام كمان · «📦 كل الرسايل» · مفيش رسالة بتترمي */
+document.head.insertAdjacentHTML('beforeend','<style>'+
+ '.w99-as{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.w99-as .w90-k{flex:0 1 auto;padding:9px 12px;min-width:0;overflow-wrap:anywhere;text-align:center}'+
+ '.w99-ck{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.6;margin:0 0 12px;cursor:pointer}.w99-ck input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--pri)}'+
+ '.w99-f{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}'+
+ '.w99-nb{margin-top:8px;border-top:1px solid var(--sep);padding-top:8px}.w99-nb summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--txt2);padding:6px 0}'+
+ '.w99-i{padding:12px 0;border-top:1px solid var(--sep)}.w99-i:first-of-type{border-top:0}.w99-i p{margin:6px 0 4px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}'+
+ '.w99-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.w99-h b{margin-inline-start:auto;font-variant-numeric:tabular-nums}'+
+ '.w99-s{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--field);color:var(--txt2)}.w99-s.ok{background:var(--green-bg);color:var(--green)}.w99-s.wait{background:var(--pri-bg);color:var(--pri)}.w99-s.unk{background:var(--amber-bg,var(--field));color:var(--amber,var(--txt))}'+
+'</style>');
+/* ── «علّمني»: الرسايل دي تبع أنهي حساب؟ ── */
+function w99Accs(){return (S.accounts||[]).filter(function(a){return a.status!=='معطل';});}
+function w99Init(T){var g=T.r.acc||{};T.acc=g.acc||'';T.accWhy=g.why||'';T.word=!!T.r.bk&&!T.r.bkNet&&(!T.r.wordOwner||T.r.wordOwner===T.acc);T.nN=T.r.bk||'';T.nT=T.r.wallet?'محفظة إلكترونية':'بنك';}
+function w99AccHtml(T){if(!T.r)return '';var L=w99Accs().slice(),bk=T.r.bk||'',sel=T.acc,gs=(T.r.acc||{}).acc||'';
+ L.sort(function(a,b){return (b.name===gs?1:0)-(a.name===gs?1:0);});
+ var h='<div class="w90-lb">الرسايل دي تبع أنهي حساب؟</div><div class="w99-as" role="radiogroup" aria-label="الحساب">'+L.map(function(a){var on=sel===a.name;return '<button type="button" role="radio" aria-checked="'+on+'" class="w90-k'+(on?' on':'')+'" onclick="w99Pick(\''+ejs(a.name)+'\')">'+esc(a.name)+'</button>';}).join('')+
+  '<button type="button" role="radio" aria-checked="'+(sel==='__new')+'" class="w90-k'+(sel==='__new'?' on':'')+'" onclick="w99Pick(\'__new\')">＋ حساب جديد</button></div>';
+ if(sel==='__new')h+='<div class="row2">'+fgIn('w99N','اسم الحساب',T.nN,'مثلاً فودافون كاش')+fgSel('w99T','النوع',['محفظة إلكترونية','بنك','كاش','كريدت كارد'],T.nT)+'</div><div class="mini" style="margin:-6px 0 10px">رصيده الافتتاحي هيتحسب من «الرصيد بعد العملية» لو اخترته</div>';
+ var why=sel&&sel===gs?{digits:'اتعرف من رقم الحساب اللي في الرسالة',bk:'زي رسايل '+bk+' اللي قبل كده',word:'اتعرف من كلمة في الرسالة',name:'اتعرف من اسم الحساب'}[T.accWhy]:'';
+ if(why)h+='<div class="mini" style="margin:-4px 0 8px">✓ '+esc(why)+'</div>';
+ if(sel&&bk&&T.r.bkNet)h+='<div class="mini" style="margin:-2px 0 10px">«'+esc(bk)+'» طريقة دفع مش حساب — الشكل ده بس هيروح «'+esc(sel==='__new'?(T.nN||'الحساب الجديد'):sel)+'»</div>';   /* ✔ v24.00 */
+ else if(sel&&bk){var nm=sel==='__new'?(T.nN||'الحساب الجديد'):sel,own=T.r.wordOwner&&T.r.wordOwner!==sel&&sel!=='__new'?T.r.wordOwner:'';
+  h+=own?'<div class="mini" style="margin:-2px 0 10px">«'+esc(bk)+'» متربطة بـ «'+esc(own)+'» — الشكل ده بس هيروح «'+esc(nm)+'»</div>':
+   '<label class="w99-ck"><input type="checkbox" id="w99W"'+(T.word?' checked':'')+' onchange="W90T.word=this.checked"><span>أي رسالة فيها «'+esc(bk)+'» تبع «'+esc(nm)+'» — حتى لو شكلها جديد</span></label>';}
+ else if(!sel)h+='<div class="mini" style="margin:-2px 0 10px">لو ماختارتش، هتسألك عليه بعد ما تحفظ</div>';
+ return h;}
+function w99Pick(n){var T=W90T;if(!T)return;w90Keep();T.acc=T.acc===n?'':n;if(T.r.bk&&!T.r.bkNet)T.word=!T.r.wordOwner||T.r.wordOwner===T.acc||T.acc==='__new'&&!T.r.wordOwner;w90TDraw();}
+function w99Opts(T){w90Keep();if(T.acc==='__new'){var nm=String(T.nN||'').trim();if(!nm){toast('اكتب اسم الحساب الجديد',1);return null;}return {newAcc:{name:nm,type:T.nT||'بنك'},word:!!(T.word&&T.r.bk&&!T.r.bkNet)};}
+ return T.acc?{acc99:T.acc,word:!!(T.word&&T.r.bk&&!T.r.bkNet&&(!T.r.wordOwner||T.r.wordOwner===T.acc))}:{};}
+(function(){var K0=w90Keep;w90Keep=function(){K0.apply(this,arguments);var T=W90T;if(!T)return;var n=document.getElementById('w99N'),t=document.getElementById('w99T'),w=document.getElementById('w99W');if(n)T.nN=n.value;if(t)T.nT=t.value;if(w)T.word=w.checked;};})();
+/* دوست على رقم الحساب ← لو متربط بحساب يتختار لوحده */
+(function(){var P0=w90Pick;w90Pick=function(i){var T=W90T,a=T&&(T.act||'amt');P0.apply(this,arguments);if(!T||a!=='dg'||T.sel.dg!==i)return;var d=String(((T.r.toks||[])[i]||{}).v||'').replace(/\D/g,'').slice(-4);if(!d)return;
+ var m=w99Accs().filter(function(x){return String(x.bankIds||'').replace(/^'/,'').split(/[^\d]+/).some(function(z){return z&&z.slice(-4)===d;});})[0];if(m&&T.acc!==m.name){T.acc=m.name;T.accWhy='digits';T.r.acc={acc:m.name,why:'digits'};w90TDraw();}};})();
+/* ── «📦 كل الرسايل» ── */
+var W99L={f:'all',rows:[],more:0,cnt:null,box:null};
+var W99C={all:['الكل',''],logged:['اتسجلت','ok'],pending:['مستنية','wait'],unk:['مفهمتهاش','unk'],ign:['اتجاهلت',''],dup:['مكررة','']};
+function w99Log(box,f){W99L={f:f||'all',rows:[],more:0,cnt:null,box:box||null};if(!box)openM('<div class="mh"><h3>📦 كل الرسايل</h3><button class="x" onclick="closeM()" aria-label="اقفل">×</button></div><div class="mini" style="margin-bottom:10px">كل رسالة وصلت من الاختصار، الأحدث فوق. أي رسالة ما اتسجلتش تقدر تعلّمها من هنا.</div><div id="w99Lb"></div>');w99Draw(1);w99Load();}
+var W99Q=0;   /* ✔ v24.00: رد قديم لفلتر تاني مايغطّيش على الجديد · «اعرض أقدم» مرة واحدة */
+function w99Load(more){if(more&&W99L.busy)return;var q=++W99Q,o={f:W99L.f,limit:50};if(more&&W99L.rows.length)o.before=W99L.rows[W99L.rows.length-1].row;W99L.busy=1;
+ call('getSmsLog',[o],function(r){if(q!==W99Q)return;W99L.busy=0;if(!r||r.ok===false){toast(r&&r.msg||'خطأ',1);return;}W99L.rows=more?W99L.rows.concat(r.rows||[]):(r.rows||[]);W99L.more=r.more||0;W99L.cnt=r.cnt||W99L.cnt;w99Draw();});}
+function w99F(f){if(W99L.f===f)return;W99L.f=f;W99L.rows=[];w99Draw(1);w99Load();}
+function w99Draw(loading){var e=document.getElementById(W99L.box||'w99Lb');if(!e)return;var c=W99L.cnt||{};
+ var h='<div class="w99-f">'+Object.keys(W99C).map(function(k){if(k!=='all'&&!(c[k]>0)&&W99L.f!==k)return '';return '<button type="button" class="chip'+(W99L.f===k?' on':'')+'" onclick="w99F(\''+k+'\')">'+W99C[k][0]+(c[k]!=null?' '+c[k]:'')+'</button>';}).join('')+'</div>';
+ if(loading){e.innerHTML=h+'<div class="loader"><div class="spin"></div></div>';return;}
+ if(!W99L.rows.length){e.innerHTML=h+'<div class="mini" style="padding:14px 4px">مفيش رسايل هنا</div>';return;}
+ h+=W99L.rows.map(function(x){var cl=W99C[x.c]||['',''],a=String(x.at||''),am=x.amount!==''&&x.amount!=null;
+  return '<div class="w99-i"><div class="w99-h"><span class="w99-s '+cl[1]+'">'+cl[0]+'</span><span class="mini">'+esc(dshort(a.slice(0,10))+(a.length>10?' · '+hm12(a.slice(11)):''))+'</span>'+(am?'<b>'+f(+x.amount)+'</b>':'')+'</div>'+
+   (x.account||x.merchant?'<div class="mini">'+esc([x.account,x.merchant].filter(Boolean).join(' · '))+'</div>':'')+
+   '<p dir="auto">'+esc(x.text)+'</p>'+(x.note?'<div class="mini">'+esc(x.note)+'</div>':'')+
+   (x.teach||x.txn||x.c==='pending'?'<div class="row2" style="margin-top:8px">'+(x.teach?'<button class="btn sm" onclick="w100Ctx();w90Teach('+x.row+')">علّمني</button>':'')+(x.txn?'<button class="btn sm gh" onclick="closeM();openTxnByRow('+x.txn+')">افتح المعاملة</button>':'')+(x.c==='pending'&&!x.teach?'<button class="btn sm gh" onclick="closeM();openTodo(\'bank\')">افتحها</button>':'')+'</div>':'')+'</div>';}).join('');
+ if(W99L.more)h+='<button class="btn gh" style="margin-top:10px" onclick="w99Load(1)">اعرض أقدم ('+W99L.more+')</button>';
+ e.innerHTML=h;}
+/* الإعدادات: «📦 كل رسايل البنك» تحت «صيغ رسايل البنوك» */
+(function(){var D0=setDefs;setDefs=function(){var G=D0.apply(this,arguments);G.forEach(function(g){var i=-1;g.rows.forEach(function(r,j){if(r.k==='smsf')i=j;});if(i>-1)g.rows.splice(i+1,0,{k:'smsl',ic:'📦',c:'teal',t:'كل رسايل البنك',s:'كل رسالة وصلت وحالتها — وعلّمني من هنا',kw:'رسايل رساله ارشيف أرشيف كل الرسايل sms سجل اتجاهلت مفهمتهاش'});});return G;};
+ var B0=setBody;setBody=function(k,st){if(k!=='smsl')return B0.apply(this,arguments);setTimeout(function(){w99Log('w99Set');},0);return '<div class="mini" style="margin:0 4px 10px;line-height:1.7">كل رسالة وصلت من الاختصار، الأحدث فوق. أي رسالة ما اتسجلتش (مفهمتهاش أو اتجاهلت) تقدر تعلّمها من هنا.</div><div class="card" id="w99Set"></div>';};})();
+/* رسايل البنك في «مستنياك»: لينك «📦 كل الرسايل» */
+(function(){var BI=bankInboxHtml;bankInboxHtml=function(){var h=BI.apply(this,arguments);return h?h+'<button class="btn gh sm" style="margin:8px 0 2px" onclick="w99Log()">📦 كل الرسايل</button>':h;};})();
+/* (S99 END) */
+/* (S100 BEGIN) ✔ v24.00: «📦 كل الرسايل» — بعد «علّمني» القايمة بتتحدّث وترجعلك على نفس الفلتر */
+var W100R=null;
+function w100Ctx(){W100R={box:W99L.box,f:W99L.f};}
+function w100After(){var c=W100R;W100R=null;if(!c)return;setTimeout(function(){if(c.box){if(document.getElementById(c.box)){W99L={f:c.f,rows:[],more:0,cnt:null,box:c.box};w99Draw(1);w99Load();}}else w99Log(null,c.f);},250);}
+/* (S100 END) */
 </script></body></html>
