@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><!-- المحفظة v24.07 · الفتح السريع — الملف ده بيتعمل لوحده من WebApp.html -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><!-- المحفظة v24.09 · الفتح السريع — الملف ده بيتعمل لوحده من WebApp.html -->
 <script src="config.js"></script>
 <script>
 /* المحفظة — الفتح السريع (v23.81): الواجهة شغالة من صفحة الموبايل نفسها، والكلام مع Apps Script بقى طلبات POST للباب الجديد
@@ -1220,7 +1220,7 @@ function askConfirm(msg,onYes){
   document.getElementById('acYes').onclick=function(){back();onYes();};
 }
 function refresh(spin){if(spin){var i=document.getElementById('hdIc');i.style.display='inline-block';i.style.animation='sp .8s linear infinite';}call(spin?'forceRefresh':'getState',[],function(r){document.getElementById('hdIc').style.animation='';if(r&&r.ok!==false){S=r;renderAll();}},{keep:1});}
-var UI_VER='v24.07';   /* ✔ لازم تبقى زي ENGINE_VER في Engine.gs */
+var UI_VER='v24.09';   /* ✔ لازم تبقى زي ENGINE_VER في Engine.gs */
 /* ✔ v23.55: نقط الإضافات — كل جزء جديد بيسجّل نفسه في مكانه من غير ما يلمس الدوال الكبيرة:
    hxReg('home.top',fn) + HX('home.top',d) = HTML · tiReg(fn(d,it)) = بنود «محتاج منك النهاردة» · onRender(fn) = بعد كل رسم للصفحة */
 var HXR={},TIX=[],ONR=[];function hxReg(slot,fn){(HXR[slot]=HXR[slot]||[]).push(fn);}function tiReg(fn){TIX.push(fn);}function onRender(fn){ONR.push(fn);}
@@ -1901,7 +1901,7 @@ function bankInboxHtml(){
       /* ✔ v23.23: التحويل البنكي لحساب رقم … زي إنستاباي بالظبط — مصروف · لحساب ليا · سلفة/دين/جمعية/تقسيط · سداد كريدت · استثمار */
       if(inv&&inv!==acc)o+=bxOpt('chart','لـ '+inv,'إيداع استثمار',function(){bxSend(row,{type:'تحويل',toAccount:inv});},hi);
       o+=bxOpt('bag','مصروف','دفعت لحد',asExp,isAT&&!inv?hi:'');
-      o+=bxOpt('swap','لحساب ليا',isAT&&party?'تحويل داخلي · '+party.replace('حساب ','')+' يتربط بيه':'تحويل داخلي',function(){pickAcc('اتحوّل لأنهي حساب؟',function(a){bxSend(row,isAT?{type:'تحويل',toAccount:a,link:1}:{type:'تحويل',toAccount:a});},1);});
+      o+=bxOpt('swap','لحساب ليا',(isAT&&party?'تحويل داخلي · '+party.replace('حساب ','')+' يتربط بيه':'تحويل داخلي')+(m.fee?' · + رسوم '+f(m.fee):''),function(){pickAcc('اتحوّل لأنهي حساب؟',function(a){bxSend(row,isAT?{type:'تحويل',toAccount:a,link:1}:{type:'تحويل',toAccount:a});},1);});
       o+=bxOpt('users','سلفة أو جمعية','سلّفته · سددت دين · قسط',function(){flowModal({dir:'out',amount:amt,account:acc,date:m.date,person:isAT?'':party,who:isAT?'':(m.who||''),smsRow:row});});
       var cds=(S.accounts||[]).filter(function(a){return a.isCredit&&a.status!=='معطل';});if(cds.length)o+=bxOpt('swap','سداد كريدت','لكارت ليا',function(){var cs=cds;if(cs.length===1)bxSend(row,{type:'تحويل',toAccount:cs[0].name});else pickAcc('أنهي كارت؟',function(a){bxSend(row,{type:'تحويل',toAccount:a});});});}
     else if(k==='atm_withdrawal'){
@@ -3590,12 +3590,14 @@ function xfPick(w){var q=QS,x=q.xf,o=w==='from'?'to':'from',cur=x[w];
 function xfSet(w,v){var q=QS,x=q.xf,o=w==='from'?'to':'from',_p0=accCur(q.acc)+'|'+accCur(q.to),_a0=q.acc;x[w]=v;if(x[o]===v)x[o]='';if(w==='from'&&v!==XF_EXT)q._accTouched=1;
  xfSync(q);if(xfMode(q)==='out'&&!q._chT&&q.acc!==_a0)q.ch=xchDef(q.acc);if(q.rcv0&&!q.rcvT&&_p0!==accCur(q.acc)+'|'+accCur(q.to))q.rcv0='';qsPickClose();drawQuick();}
 function xfSwap(){var q=QS;if(!q||!q.xf)return;var x=q.xf,t=x.from;x.from=x.to;x.to=t;var _a0=q.acc;xfSync(q);if(xfMode(q)==='out'&&!q._chT&&q.acc!==_a0)q.ch=xchDef(q.acc);q.rcv0='';drawQuick();}
-function xfFee(){var q=QS,a=accBy(q.acc),cur=+q.ownFee||'';var h='<div class="qph"><b>رسوم التحويل</b><span class="qok" onclick="qsPickClose()">تم</span></div><div class="mini" style="margin:-4px 2px 10px">لو '+(a&&a.isCredit?'الكارت':'البنك')+' خصم رسوم على التحويل ده — هتتسجل مصروف رسوم على «'+esc(q.acc||'')+'».</div><div class="qgrp"><div class="qrow" style="cursor:default"><div class="ql">المبلغ</div><input id="xfFeeIn" type="text" data-num="1" autocomplete="off" inputmode="decimal" value="'+cur+'" placeholder="0" style="width:110px;border:none;background:var(--field);padding:8px 10px;border-radius:9px;font-size:15px;color:var(--txt)"></div></div><div style="display:flex;gap:6px;margin-top:10px"><button class="btn sm" onclick="xfFeeSet(document.getElementById(\'xfFeeIn\').value)">تمام</button><button class="btn sm gh" onclick="xfFeeSet(0)">من غير رسوم</button></div>';qsPickOpen(h);}
-function xfFeeSet(v){var n=+numFix(String(v===undefined||v===null?'':v))||0;QS.ownFee=n>0?Math.round(n*100)/100:0;qsPickClose();drawQuick();}
+function xfFee(){var q=QS,a=accBy(q.acc),cur=+q.ownFee||'';var h='<div class="qph"><b>رسوم التحويل</b><span class="qok" onclick="qsPickClose()">تم</span></div><div class="mini" style="margin:-4px 2px 10px">لو '+(a&&a.isCredit?'الكارت':'البنك')+' خصم رسوم على التحويل ده — هتتسجل مصروف رسوم على «'+esc(q.acc||'')+'».</div><div class="qgrp"><div class="qrow" style="cursor:default"><div class="ql">المبلغ</div><input id="xfFeeIn" type="text" data-num="1" autocomplete="off" inputmode="decimal" value="'+cur+'" placeholder="0" style="width:110px;border:none;background:var(--field);padding:8px 10px;border-radius:9px;font-size:15px;color:var(--txt)"></div></div><div style="display:flex;gap:6px;margin-top:10px"><button class="btn sm" onclick="xfFeeSet(document.getElementById(\'xfFeeIn\').value)">تمام</button><button class="btn sm gh" onclick="xfFeeSet(0)">من غير رسوم</button></div>'+w108QsChips(q);qsPickOpen(h);}
+function xfFeeSet(v,ch){var n=+numFix(String(v===undefined||v===null?'':v))||0;QS.ownFee=n>0?Math.round(n*100)/100:0;QS.feeCh=n>0&&ch?ch:'';QS._feeT=1;qsPickClose();drawQuick();}
+/* ✔ v24.08: «زي آخر مرة» بين نفس الحسابين (لو آخر تحويل كان عليه رسوم) */
+function qsOwnGuess(q){var g=(S.ownFees||{})[(q.acc||'')+'→'+(q.to||'')],amt=+q.amt||0;if(!g||!(g.fee>0)||!(amt>0))return null;var fe=g.mode==='insta'?xferFeeUI('instapay',amt):g.mode==='bank'?xferFeeUI('bank',amt):g.fee;if(!(fe>0)||fe>amt)return null;return {fee:fe,ch:g.mode==='insta'?'instapay':g.mode==='bank'?'bank':'',at:g.at};}
 function qsXferRows(q,ai,ti){xfSync(q);var h='',m=xfMode(q),out=m!=='in',p=m==='own'?null:xpOf(q.dir,q.purpose);
  h+='<div class="xf-pr">'+xfSide(q,'from')+xfSide(q,'to')+'<button class="xf-sw" onclick="event.stopPropagation();xfSwap()" aria-label="بدّل من وإلى">⇅</button></div>';
  var nt=xfNote(q);if(nt)h+='<div class="xf-nt">'+nt+'</div>';
- if(m==='own'){h+=qsRcvRow(q,q.acc,q.to);var fe=+q.ownFee||0;h+='<div class="qrow" onclick="xfFee()"><div class="qi" style="background:#94a3b8">🧾</div><div class="ql">'+(fe>0?'الرسوم':'＋ رسوم')+'</div><div class="qv">'+(fe>0?f(fe)+' ج':'<span style="font-weight:500">لو البنك خصم حاجة</span>')+'</div><div class="qc">‹</div></div>';return h;}
+ if(m==='own'){h+=qsRcvRow(q,q.acc,q.to);if(!q._feeT&&!q.edit){var g8=qsOwnGuess(q);q.ownFee=g8?g8.fee:0;q.feeCh=g8?g8.ch:'';q._feeG=g8?1:0;}var fe=+q.ownFee||0;h+='<div class="qrow" onclick="xfFee()"><div class="qi" style="background:#94a3b8">🧾</div><div class="ql">'+(fe>0?'الرسوم':'＋ رسوم')+'</div><div class="qv">'+(fe>0?f(fe)+' ج'+(q._feeG&&!q._feeT?' <span style="font-size:12px;font-weight:500">(زي آخر مرة)</span>':''):'<span style="font-weight:500">لو البنك خصم حاجة</span>')+'</div><div class="qc">‹</div></div>';return h;}
  h+=qsRow(p?p[1]:'🧭',p?'#0ea5e9':'var(--txt2)','الغرض',p?esc(p[2]):(out?'مطلوب — راحت في إيه؟':'مطلوب — جت ليه؟'),!p,'qsPickPurpose()');
  if(p){var k=p[0];
   if(p[4]){var co=(S.categories||[]).filter(function(c){return c.name===q.xcat&&c.type===p[4];})[0];h+=qsRow(co?esc(co.icon||'📁'):'?',co?'var(--pri)':'var(--txt2)','الفئة',q.xcat?esc(q.xcat):'مطلوب',!q.xcat,'qsPickCat()');}
@@ -3634,7 +3636,7 @@ function qsXferSave(b,done,pay){var q=QS,g=qsGams().filter(function(x){return x.
   loanRow:q.loanRow||'',person:l?l.person:String(q.party||'').trim(),gamRow:q.gamRow||'',gamName:g?g.name:'',turn:q.turn||'',credRow:q.credRow||'',credName:c?c.name:''};
  if(q.fileData){d.fileData=q.fileData;d.fileName=q.fileName;}   /* ✔ v23.34 */
  if(q.dir==='out'&&q.ch&&q.feeEdit!==null&&q.feeEdit!==undefined&&q.feeEdit!=='')d.fee=q.feeEdit;
- if(q.purpose==='own'&&+q.ownFee>0)d.fee=q.ownFee;   /* ✔ v24.02 */
+ if(q.purpose==='own'&&+q.ownFee>0){d.fee=q.ownFee;if(q.feeCh)d.feeCh=q.feeCh;}   /* ✔ v24.02 */
  if(q.purpose==='own'&&q.rcvT&&+q.rcv>0)d.toAmount=q.rcv;   /* ✔ v23.29 */
  if(pay)return d;   /* ✔ v23.58: الحفظ الفوري بياخد نفس البيانات بالظبط */
  guard(b,'recordTransfer',[d],done);}
@@ -6876,7 +6878,7 @@ function lkModeSet(m){try{localStorage.setItem('wallet.lockMode',m);}catch(e){}[
 var W107LEG={card_purchase:'mer',account_debit:'mer',card_refund:'mer',transfer_out:'ask',account_credit:'ask',card_payment_confirm:'ask',atm_withdrawal:'xfer',atm_deposit:'xfer',account_transfer:'xfer',card_payment:'xfer'};
 var W107AUTO={atm_withdrawal:1,atm_deposit:1,account_transfer:1,card_payment:1};
 function w107In(k){return k==='account_credit'||k==='atm_deposit'||k==='card_refund'||k==='card_payment_confirm';}
-function w107St(out,kind){var o=out||{},s={dir:'out',om:o.m||'',cat:o.cat||'',tag:o.tag||'شخصي',to:o.to||o.from||'',auto:o.auto==null?null:(o.auto?1:0),person:o.person||''};if(s.om&&(o.m==='xfer'?!s.to:false))s.om='';return s;}
+function w107St(out,kind){var o=out||{},s={dir:'out',om:o.m||'',cat:o.cat||'',tag:o.tag||'شخصي',to:o.to||o.from||'',auto:o.auto==null?null:(o.auto?1:0),person:o.person||'',fee:o.fee||null};if(s.om&&(o.m==='xfer'?!s.to:false))s.om='';return s;}
 /* النوع اللي بيتبعت: «تحويل بين حساباتي» + «دخلت الحساب ده» = فلوس دخلت من حساب ليا */
 function w107EK(kind,st){return kind==='account_transfer'&&st&&st.dir==='in'?'account_credit':kind;}
 function w107Ms(ek,isAT){var inw=w107In(ek);
@@ -6888,7 +6890,7 @@ function w107Cur(ek,st){return st.om||W107LEG[ek]||'ask';}
 function w107Au(kind,st){var ek=w107EK(kind,st),m=w107Cur(ek,st);if(m==='loan')return 0;return st.auto!==null&&st.auto!==undefined?st.auto:(m==='xfer'&&W107AUTO[kind]?1:0);}
 function w107Accs(ek,acc){var L=w99Accs().map(function(a){return a;}).filter(function(a){return a.name!==acc;});var pri=function(a){return ek==='atm_withdrawal'||ek==='atm_deposit'?(a.type==='كاش'?0:1):ek==='card_payment'?(a.isCredit?0:1):(a.isCredit?1:0);};L.sort(function(a,b){return pri(a)-pri(b);});return L;}
 /* الجزء نفسه — بيترسم جوّه «علّمني» وجوّه «✏️ تعديل» */
-function w107Html(kind,acc,st,hasTo){var isAT=kind==='account_transfer',ek=w107EK(kind,st),inw=w107In(ek),cur=w107Cur(ek,st),Ms=w107Ms(ek,isAT);if(!Ms.length)return '';
+function w107Html(kind,acc,st,hasTo,fx){var isAT=kind==='account_transfer',ek=w107EK(kind,st),inw=w107In(ek),cur=w107Cur(ek,st),Ms=w107Ms(ek,isAT);if(!Ms.length)return '';
   var h='<div class="w90-lb">تتسجل إزاي؟</div>';
   if(isAT)h+='<div class="w107-dir" role="radiogroup" aria-label="اتجاه التحويل">'+[['out','الفلوس خرجت من الحساب ده'],['in','الفلوس دخلت الحساب ده']].map(function(d){var on=(st.dir||'out')===d[0];return '<button type="button" role="radio" aria-checked="'+on+'" class="w90-k'+(on?' on':'')+'" onclick="w107Dir(\''+d[0]+'\')">'+d[1]+'</button>';}).join('')+'</div>';
   h+='<div class="w90-ks w107-ms" role="radiogroup" aria-label="تتسجل إزاي">'+Ms.map(function(m){var on=cur===m[0];return '<button type="button" role="radio" aria-checked="'+on+'" class="w90-k'+(on?' on':'')+'" onclick="w107M(\''+m[0]+'\')">'+m[1]+'</button>';}).join('')+'</div>';
@@ -6897,6 +6899,7 @@ function w107Html(kind,acc,st,hasTo){var isAT=kind==='account_transfer',ek=w107E
     h+='<div class="w107-lb">'+lb+(acc&&acc!=='__new'?' <small>('+(inw?'الفلوس دخلت':'من')+' «'+esc(acc)+'»)</small>':'')+'</div><div class="w99-as w107-to" role="radiogroup" aria-label="'+lb+'">'+L.map(function(a){var on=st.to===a.name;return '<button type="button" role="radio" aria-checked="'+on+'" class="w90-k'+(on?' on':'')+'" onclick="w107To(\''+ejs(a.name)+'\')">'+esc(a.name)+'</button>';}).join('')+'</div>';
     if(!st.om&&!st.to)h+='<div class="mini" style="margin:-4px 0 10px">'+esc(ek==='atm_withdrawal'?'لو ماختارتش: أول حساب كاش':ek==='atm_deposit'?'لو ماختارتش: من الكاش اللي معاك':ek==='card_payment'?'لو ماختارتش: من رقم الكارت لو موجود، أو تسألك':hasTo?'لو ماختارتش: من «رقم الحساب التاني» لو متربط، أو تسألك':'اختار الحساب — أو دوس على «رقم الحساب التاني» لو موجود في الرسالة')+'</div>';
     else if(hasTo&&st.to)h+='<div class="mini" style="margin:-4px 0 10px">لو دوست على «رقم الحساب التاني» هيتربط بـ «'+esc(st.to)+'»</div>';}
+  if(cur==='xfer'&&st.om==='xfer')h+=w108FeeHtml(kind,st,fx);   /* ✔ v24.08: فيه رسوم؟ */
   if(cur==='loan')h+=fgIn('w107P',inw?'مين اللي رجّعلك؟':'سلفة لمين؟',st.person,'الاسم')+'<div class="mini" style="margin:-6px 0 10px">السلف بتتأكد بدوسة — عشان تختار سلفة جديدة ولا سداد</div>';
   if(cur==='exp'||cur==='inc'||cur==='xfer'){var au=w107Au(kind,st);h+='<div class="w107-au" role="radiogroup" aria-label="لوحدها ولا بدوسة">'+[[0,'اسألني بدوسة','بتظهر في رسايل البنك وتأكدها'],[1,'سجّلها لوحدها','بتتسجل أول ما الرسالة توصل']].map(function(x){var on=au===x[0];return '<button type="button" role="radio" aria-checked="'+on+'" class="w107-ao'+(on?' on':'')+'" onclick="w107Au1('+x[0]+')"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>';}).join('')+'</div>';}
   return '<div class="w107">'+h+'</div>';}
@@ -6905,8 +6908,9 @@ function w107Txt(kind,acc,st){var ek=w107EK(kind,st),inw=w107In(ek),cur=w107Cur(
   else if(cur==='exp'||cur==='inc')t=(cur==='exp'?'مصروف':'دخل')+(st.cat?' · '+st.cat:'')+(st.tag&&st.tag!=='شخصي'?' · '+tagLbl(st.tag):'');
   else if(cur==='xfer')t=st.to?(inw?'تحويل من «'+st.to+'»':'تحويل لـ «'+st.to+'»'):(ek==='atm_withdrawal'?'تحويل لأول حساب كاش':ek==='atm_deposit'?'تحويل من الكاش':'تحويل لحساب ليا');
   else if(cur==='loan')t=(inw?'رد سلفة من ':'سلفة لـ ')+(st.person||'…');
+  if(cur==='xfer'&&st.om==='xfer')t+=w108FeeTxt(kind,st,W107C&&W107C.fx);
   if(cur==='exp'||cur==='inc'||cur==='xfer')t+=au?' · هتتسجل لوحدها':' · هتسألك بدوسة';else if(cur==='loan')t+=' · بدوسة';return t;}
-function w107Out(kind,st){if(!st||!st.om)return undefined;var ek=w107EK(kind,st),inw=w107In(ek),o={m:st.om};if(st.om==='exp'||st.om==='inc'){o.cat=st.cat;o.tag=st.tag||'شخصي';}if(st.om==='xfer'){if(inw)o.from=st.to;else o.to=st.to;}if(st.om==='loan')o.person=st.person;if(st.om!=='ask'&&st.om!=='mer')o.auto=w107Au(kind,st);return o;}
+function w107Out(kind,st){if(!st||!st.om)return undefined;var ek=w107EK(kind,st),inw=w107In(ek),o={m:st.om};if(st.om==='exp'||st.om==='inc'){o.cat=st.cat;o.tag=st.tag||'شخصي';}if(st.om==='xfer'){if(inw)o.from=st.to;else o.to=st.to;o.fee=w108FeeCur(kind,st,W107C&&W107C.fx);}if(st.om==='loan')o.person=st.person;if(st.om!=='ask'&&st.om!=='mer')o.auto=w107Au(kind,st);return o;}
 function w107Chk(kind,acc,st,hasDigits){var ek=w107EK(kind,st),cur=w107Cur(ek,st),inw=w107In(ek);
   if((cur==='exp'||cur==='inc')&&!st.cat)return '⚠️ اختار الفئة';
   if(cur==='xfer'&&st.om&&!st.to)return inw?'⚠️ اختار الحساب اللي الفلوس جت منه':'⚠️ اختار الحساب اللي الفلوس راحت له';
@@ -6921,22 +6925,22 @@ function w107Dir(d){var c=W107C;if(!c)return;w107Keep();c.st.dir=d;c.st.om=d==='
 function w107To(a){var c=W107C;if(!c)return;w107Keep();c.st.to=c.st.to===a?'':a;c.st.om=c.st.to||c.st.om==='xfer'?'xfer':'';c.redraw();}
 function w107Au1(v){var c=W107C;if(!c)return;w107Keep();var ek=w107EK(c.kind(),c.st);if(!c.st.om)c.st.om=w107Cur(ek,c.st);c.st.auto=v;c.redraw();}
 /* ── جوّه «علّمني» ── */
-function w107T(T){if(!T.o7)T.o7=w107St(null,T.kind);W107C={st:T.o7,kind:function(){return T.kind;},redraw:function(){w90TDraw();},keep:function(){if(typeof w90Keep==='function')w90Keep();}};
-  var acc=T.acc==='__new'?'__new':T.acc;return w107Html(T.kind,acc,T.o7,!!W91TO[T.kind]);}
+function w107T(T){if(!T.o7)T.o7=w107St(null,T.kind);var fx={av:T.sel&&T.sel.av>-1,ip:/انستا ?باي|إنستا ?باي|instapay|ipn|اللحظي|لحظي/i.test(T.r&&T.r.text||'')};W107C={st:T.o7,fx:fx,kind:function(){return T.kind;},redraw:function(){w90TDraw();},keep:function(){if(typeof w90Keep==='function')w90Keep();}};
+  var acc=T.acc==='__new'?'__new':T.acc;return w107Html(T.kind,acc,T.o7,!!W91TO[T.kind],fx);}
 function w107Kind(T){return w107EK(T.kind,T.o7);}
 (function(){var K0=w90Kind;w90Kind=function(k){if(W90T&&W90T.kind!==k)W90T.o7=w107St(null,k);K0.apply(this,arguments);};})();
 /* ── ✏️ تعديل شكل متعلّم ── */
 var W107E=null;
 function w107Edit(id){var L=(W91L&&W91L.list)||[],T=L.filter(function(x){return x.id===id;})[0];if(!T){toast('حدّث الصفحة',1);return;}
   W107E={id:id,t:T,kind:T.k,acc:T.acc||'',mc:T.mc||'',st:w107St(T.out,T.k)};w107EDraw();}
-function w107EDraw(){var E=W107E;if(!E)return;var T=E.t;W107C={st:E.st,kind:function(){return E.kind;},redraw:w107EDraw,keep:function(){var m=document.getElementById('w107Mc');if(m)E.mc=m.value;}};
+function w107EDraw(){var E=W107E;if(!E)return;var T=E.t;W107C={st:E.st,fx:{av:!!T.hasAv,ip:!!T.ip},kind:function(){return E.kind;},redraw:w107EDraw,keep:function(){var m=document.getElementById('w107Mc');if(m)E.mc=m.value;}};
   var ks=W90K.map(function(k){var on=E.kind===k[0];return '<button type="button" role="radio" aria-checked="'+on+'" class="w90-k'+(on?' on':'')+'" onclick="w107EK1(\''+k[0]+'\')">'+k[1]+'</button>';}).join('');
   var as=w99Accs().map(function(a){var on=E.acc===a.name;return '<button type="button" role="radio" aria-checked="'+on+'" class="w90-k'+(on?' on':'')+'" onclick="w107EA(\''+ejs(a.name)+'\')">'+esc(a.name)+'</button>';}).join('');
   var h='<div class="mh"><h3>✏️ تعديل الشكل'+(T.bk?' · '+esc(T.bk):'')+'</h3><button class="x" onclick="closeM()" aria-label="اقفل">×</button></div>'+(T.smp?'<p class="w91-smp" style="margin-top:0">'+esc(T.smp)+'</p>':'')+
     '<div class="w90-lb">نوع العملية</div><div class="w90-ks" role="radiogroup" aria-label="نوع العملية">'+ks+'</div>'+
     '<div class="w90-lb">الرسايل دي تبع أنهي حساب؟</div><div class="w99-as" role="radiogroup" aria-label="الحساب">'+as+'</div>'+
     (E.acc?'':'<div class="mini" style="margin:-4px 0 10px">لو ماختارتش: من رقم الحساب اللي في الرسالة</div>')+
-    w107Html(E.kind,E.acc,E.st,!!T.hasTo)+
+    w107Html(E.kind,E.acc,E.st,!!T.hasTo,{av:!!T.hasAv,ip:!!T.ip})+
     (T.hasMr?'':fgIn('w107Mc','اسم ثابت يتحط على كل رسايل الشكل ده (اختياري)',E.mc,'مثلاً فودافون كاش'))+
     '<div class="w91-pv"><b>هيتسجل كده:</b> '+esc(w107Txt(E.kind,E.acc,E.st))+'</div>'+
     '<button class="btn" id="w107Sv">احفظ</button>';
@@ -6949,7 +6953,7 @@ function w107EA(a){var E=W107E;if(!E)return;w107Keep();E.acc=E.acc===a?'':a;w107
 (function(){var D0=w91TplDraw;w91TplDraw=function(r){D0.apply(this,arguments);var e=document.getElementById('w91Tp');if(!e||!r||r.ok===false)return;var L=r.list||[];
   [].forEach.call(e.querySelectorAll('.w91-t'),function(el,i){var T=L[i];if(!T||T.ign)return;var row=el.querySelector('.row2');if(!row)return;
     var b=document.createElement('button');b.className='btn sm gh';b.type='button';b.textContent='✏️ تعديل';b.onclick=function(){w107Edit(T.id);};row.insertBefore(b,row.firstChild);
-    var st=w107St(T.out,T.k),ln=document.createElement('div');ln.className='mini w107-ln';ln.textContent='🧠 '+w107Txt(T.k,T.acc,st);var sm=el.querySelector('.w91-smp');el.insertBefore(ln,sm||row);});};})();
+    var st=w107St(T.out,T.k),W0=W107C;W107C={fx:{av:!!T.hasAv,ip:!!T.ip}};var ln=document.createElement('div');ln.className='mini w107-ln';ln.textContent='🧠 '+w107Txt(T.k,T.acc,st);W107C=W0;var sm=el.querySelector('.w91-smp');el.insertBefore(ln,sm||row);});};})();
 /* ── «أطبّق ده على الرسايل الجاية من الشكل ده؟» بعد تعديل معاملة جت من رسالة ── */
 var W107A={seen:''};
 function w107AskChk(){var a=S&&S.tplAsk;var el=document.getElementById('w107A');if(!a||!a.id||W107A.seen===a.id+'|'+a.at){if(el)el.remove();return;}if(el)return;
@@ -7054,4 +7058,24 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
  '.j7 button.thn-lnk{background:none;border:0;padding:0 2px;font-family:inherit;font-size:inherit;font-weight:700;color:var(--pri);cursor:pointer;white-space:nowrap}.j7-dt{margin:10px 0 0}.j7-res{margin-bottom:10px;line-height:1.7}.j7 .btn[disabled]{opacity:.55}'+
  '@media (max-width:360px){.j7-v{width:104px}.j7-am{flex-basis:84px;width:84px}}</style>');
 /* (J107 END) */
+/* (W108 BEGIN) ✔ v24.08: «فيه رسوم؟» في التحويل بين حساباتك — من فرق الرصيد · إنستاباي · تحويل بنكي · مفيش */
+function w108Opts(kind,st,fx){var ek=w107EK(kind,st),inw=w107In(ek),ip=xferFeeUI('instapay',1000),bk=(S.xferFees||{}).bank||{};
+  var bkT=bk.off||!(+bk.pct>0||+bk.flat>0||+bk.min>0)?'مظبوطة على صفر في الإعدادات':'من «رسوم التحويلات» في الإعدادات';
+  if(inw)return [['none','مفيش رسوم','اللي حوّل هو اللي اتخصم منه — وغالباً رسالته بتسجلها'],['insta','إنستاباي','على «'+(st.to||'الحساب اللي حوّل')+'» · 0.1% (من نص جنيه لـ 20)'],['bank','تحويل بنكي','على «'+(st.to||'الحساب اللي حوّل')+'» · '+bkT]];
+  var L=[];if(fx&&fx.av)L.push(['bal','اللي البنك خصمه','من فرق الرصيد بين الرسالة دي واللي قبلها']);
+  L.push(['insta','إنستاباي','0.1% · من نص جنيه لـ 20 (ألف = '+f(ip)+' ج)'],['bank','تحويل بنكي',bkT],['none','مفيش رسوم','']);return L;}
+function w108FeeCur(kind,st,fx){var ek=w107EK(kind,st),inw=w107In(ek),ok=w108Opts(kind,st,fx).map(function(x){return x[0];});if(st.fee&&ok.indexOf(st.fee)>-1)return st.fee;if(inw)return 'none';return fx&&fx.av?'bal':fx&&fx.ip?'insta':'none';}
+function w108FeeHtml(kind,st,fx){var cur=w108FeeCur(kind,st,fx);return '<div class="w107-lb">فيه رسوم؟</div><div class="w108-f" role="radiogroup" aria-label="فيه رسوم">'+w108Opts(kind,st,fx).map(function(o){var on=cur===o[0];return '<button type="button" role="radio" aria-checked="'+on+'" class="w107-ao'+(on?' on':'')+'" onclick="w108Fee(\''+o[0]+'\')"><b>'+o[1]+'</b>'+(o[2]?'<span>'+esc(o[2])+'</span>':'')+'</button>';}).join('')+'</div>';}
+function w108FeeTxt(kind,st,fx){var c=w108FeeCur(kind,st,fx),inw=w107In(w107EK(kind,st));return c==='bal'?' + الرسوم من فرق الرصيد':c==='insta'?' + رسوم إنستاباي'+(inw&&st.to?' على «'+st.to+'»':''):c==='bank'?' + رسوم تحويل بنكي'+(inw&&st.to?' على «'+st.to+'»':''):' · من غير رسوم';}
+function w108Fee(v){var c=W107C;if(!c)return;w107Keep();c.st.fee=v;c.redraw();}
+/* التحويل بإيدك «لحساب ليا»: اختيارات سريعة للرسوم */
+function w108QsChips(q){var amt=+q.amt||0;if(!(amt>0))return '';var L=[],g=qsOwnGuess(q),ip=xferFeeUI('instapay',amt),bk=xferFeeUI('bank',amt);
+  if(g)L.push(['زي آخر مرة',g.fee,g.ch]);if(ip>0&&!(g&&g.ch==='instapay'))L.push(['إنستاباي',ip,'instapay']);if(bk>0&&!(g&&g.ch==='bank'))L.push(['تحويل بنكي',bk,'bank']);if(!L.length)return '';
+  return '<div class="w108-qc">'+L.map(function(x){return '<button type="button" class="w90-k" onclick="xfFeeSet('+x[1]+',\''+x[2]+'\')">'+x[0]+' · <span dir="ltr">'+f(x[1])+'</span> ج</button>';}).join('')+'</div>';}
+document.head.insertAdjacentHTML('beforeend','<style>.w108-f{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.w108-qc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.w108-qc .w90-k{min-height:40px}</style>');
+/* (W108 END) */
+/* (W109 BEGIN) ✔ v24.09: «لحساب ليا» لقى نفس التحويل متسجل بس من/لـ حساب تاني (اخترته بالغلط) — هو نفسه؟ */
+GCODE.XFER_SRC=function(r,btn,fn,args,cb){var go=function(w){var a2=args.slice(),o=s96Obj(a2);if(!o)return;o.xsrc=w;o.xrow=r.txn;o.xk=r.xk||'';guard(btn,fn,a2,function(x){closeM();if(cb)cb(x);else renderAll();});};
+  s96Ask('🔁 التحويل ده متسجل؟',r.msg,[{t:r.yes||('أيوه هو نفسه — صحّحه لـ «'+(r.fix||'')+'»'),go:function(){go('fix');}},{t:'لأ، ده تحويل تاني — سجّله',cls:'gh',go:function(){go('new');}}]);};
+/* (W109 END) */
 </script></body></html>
