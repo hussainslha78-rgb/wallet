@@ -1568,4 +1568,44 @@ document.head.insertAdjacentHTML('beforeend','<style>#c60More.f111full{opacity:.
   if(mb){var full=C60.items.length>=C60M;mb.disabled=false;mb.classList.toggle('f111full',full);mb.setAttribute('aria-disabled',full?'true':'false');}return r;};})();
 (function(){var M=c60More;c60More=function(){if(C60.items.length>=C60M){toast(C60M+' حاجة بالكتير في الفاتورة الواحدة — سجّلي الفاتورة دي وابدئي واحدة جديدة',1);return;}return M.apply(this,arguments);};})();
 /* (F111 END) */
+/* (F115 BEGIN) ✔ v24.15: «🧾 الفاتورة» (كذا حاجة مرة واحدة)
+   · الحاجات اللي على نفس الحساب بتتسجل فاتورة واحدة — في القايمة (وعند حسين) بتبان سطر واحد «🧾 فاتورة · 3 حاجات» وبتدوسي عليه تشوفي الحاجات
+   · «الإيصال كله بكام؟» (اختياري): كل ما تضيفي حاجة، الباقي من الإيصال بينزل لوحده في خانة المبلغ — تختاري فئته وتسجّلي
+   · كل حاجة بتتعدّل لوحدها زي الأول · «امسحي الفاتورة كلها» من جوه الفاتورة */
+document.head.insertAdjacentHTML('beforeend','<style>'+
+ '.f115bar{display:flex;gap:3px;height:6px;max-width:190px;border-radius:99px;overflow:hidden;background:var(--rose-s);margin:5px 0 3px}.f115bar i{display:block;height:100%;border-radius:3px;min-width:4px}'+
+ '.f115t{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--rose-s)}.f115t label{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--ink)}'+
+ '.f115t input{width:118px;min-height:40px;box-sizing:border-box;border:1.5px solid var(--rose-s);border-radius:12px;background:var(--card);color:var(--ink);padding:6px 10px;font:inherit;font-size:16px;text-align:center}'+
+ '.f115l{padding:0 2px 8px;font-size:13px;font-weight:600}.f115l.ok{color:#15803d}.f115l.bad{color:#b91c1c}'+
+ '</style>');
+var F115C=['#ec4899','#38bdf8','#22c55e','#f59e0b','#a78bfa','#fb7185','#2dd4bf','#facc15','#60a5fa','#f97316','#4ade80','#c084fc'];
+function f115N(x){return Number(numFix(String(x==null?'':x),1))||0;}
+function f115R(x){return Math.round(x*100)/100;}
+function f115Bar(L){var t=L.reduce(function(n,x){return n+Math.abs(+x.amount||0);},0)||1;return '<div class="f115bar">'+L.map(function(x,i){return '<i style="flex:'+(Math.abs(+x.amount||0)/t*100)+';background:'+F115C[i%F115C.length]+'"></i>';}).join('')+'</div>';}
+function f115All(id){var seen={},out=[];((S&&S.transactions)||[]).concat((MLIST&&MLIST.list)||[]).forEach(function(t){if(t&&t.inv===id&&t.row&&!seen[t.row]){seen[t.row]=1;out.push(t);}});return out.sort(function(a,b){return a.row-b.row;});}
+/* القايمة: حاجات الفاتورة الواحدة = سطر واحد */
+function f115Grp(L){var out=[],by={};(L||[]).forEach(function(t){if(!t||t._pq||!t.inv){out.push(t);return;}var g=by[t.inv];if(!g){g=by[t.inv]={_f115:t.inv,items:[],date:t.date};out.push(g);}g.items.push(t);});
+  return out.map(function(g){if(!g||!g._f115)return g;if(g.items.length<2)return g.items[0];g.amount=f115R(g.items.reduce(function(n,x){return n+(+x.amount||0);},0));g.mine=g.items.every(function(x){return x.mine;});g.by=g.items[0].by;return g;});}
+(function(){var FP=f58Pend;f58Pend=function(d){var r=FP.apply(this,arguments);if(r&&r.list)r.list=f115Grp(r.list);return r;};})();
+function f115Row(g){var L=g.items,nm=L.map(function(x){return String(x.notes||'').trim()||x.category;});
+  return '<div class="item" style="cursor:pointer" role="button" tabindex="0" onclick="f115Open(\''+ejs(g._f115)+'\')"><div class="ico">🧾</div><div class="info"><div class="n">فاتورة · '+c60N(L.length)+'</div>'+f115Bar(L)+'<div class="m">'+esc(nm.slice(0,3).join(' · ')+(nm.length>3?' …':''))+' · '+esc(g.by||'')+(g.mine?' · اضغطي تشوفيها':'')+'</div></div><div class="amt">'+f(Math.abs(g.amount))+'</div></div>';}
+(function(){var TI=txItemHtml;txItemHtml=function(t){if(t&&t._f115)return f115Row(t);return TI.apply(this,arguments);};})();
+function f115Open(id){var L=f115All(id);if(!L.length){toast('الفاتورة دي اتغيرت — حدّثي الصفحة',1);render();return;}var tot=f115R(L.reduce(function(n,x){return n+(+x.amount||0);},0)),mine=L.every(function(x){return x.mine;}),sg=L.map(function(x){return x.sig;}).join('#');
+  openM('<div class="mh"><h3>🧾 الفاتورة</h3><button class="x" onclick="closeM()" aria-label="إغلاق">×</button></div><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px"><b class="num" style="font-size:26px">'+f(tot)+'</b><span class="mini">'+esc(dayLbl(L[0].date))+' · '+c60N(L.length)+'</span></div>'+f115Bar(L)+
+   '<div style="margin:10px 0">'+L.map(function(t){return TI0(t);}).join('')+'</div>'+(mine?'<div class="mini" style="margin-bottom:10px">اضغطي على أي حاجة تعدّليها لوحدها</div><button class="btn" style="background:var(--red)" onclick="var b=this;ask(\'تمسحي الفاتورة كلها؟ ('+esc(c60N(L.length))+' · '+f(tot)+')\',function(){guard(b,\'famDeleteInvoice\',[\''+ejs(id)+'\',\''+ejs(sg)+'\'],function(){closeM();});})">امسحي الفاتورة كلها</button>':''));}
+function TI0(t){return txItemHtml(Object.assign({},t,{inv:''}));}
+/* «الإيصال كله بكام؟» — الباقي بينزل لوحده في خانة المبلغ */
+function f115Left(){var T=C60.f115||0;if(!(T>0))return null;var cur=c60Cur(),s=c60Tot(C60.items)+(cur.empty?0:(Number(cur.d.amount)||0));return {T:T,s:f115R(s),left:f115R(T-c60Tot(C60.items)),diff:f115R(T-s)};}
+function f115LeftTxt(){var e=document.getElementById('f115L');if(!e)return;var x=f115Left();if(!x){e.textContent='';e.className='f115l';return;}
+  e.className='f115l '+(Math.abs(x.diff)<.009?'ok':'bad');e.textContent=Math.abs(x.diff)<.009?'✓ المجموع زي الإيصال':x.diff>0?'فاضل '+f(x.diff)+' من الإيصال':'زيادة '+f(-x.diff)+' عن الإيصال';}
+function f115Fill(){var x=f115Left(),a=document.getElementById('fAmt');if(!x||!a||x.left<=0)return;var cur=c60Cur();if(Number(cur.d.amount)>0)return;a.value=w1KpInit(x.left);w1KpDraw();}
+function f115SetTot(v){C60.f115=f115N(v);f115Fill();f115LeftTxt();c60Lbl();}
+function f115Box(){var b=document.getElementById('c60B');if(!b||b.hidden||!C60.items.length)return;var x=document.getElementById('f115T');if(x)return;
+  b.insertAdjacentHTML('beforeend','<div class="f115t"><label for="f115T">الإيصال كله بكام؟ <span class="mini">(اختياري)</span></label><input id="f115T" type="text" inputmode="decimal" data-num="1" autocomplete="off" value="'+(C60.f115?esc(String(C60.f115)):'')+'" oninput="f115SetTot(this.value)"></div><div class="f115l" id="f115L"></div>');f115LeftTxt();}
+(function(){var CR=c60Reset;c60Reset=function(){CR.apply(this,arguments);C60.f115=0;C60._f115ok=0;};
+  var CD=c60Draw;c60Draw=function(){var r=CD.apply(this,arguments);f115Box();f115LeftTxt();return r;};
+  var CC=c60Clear;c60Clear=function(){var r=CC.apply(this,arguments);f115Fill();f115LeftTxt();return r;};
+  var KD=w1KpDraw;w1KpDraw=function(){var r=KD.apply(this,arguments);f115LeftTxt();return r;};
+  var SA=saveAdd;saveAdd=function(btn){var x=f115Left();if(x&&C60.items.length&&Math.abs(x.diff)>.009&&!C60._f115ok){ask('مجموع الحاجات '+f(x.s)+' والإيصال '+f(x.T)+' — تسجّليها كده؟',function(){C60._f115ok=1;saveAdd(btn);});return;}C60._f115ok=0;return SA.apply(this,arguments);};})();
+/* (F115 END) */
 </script></body></html>
