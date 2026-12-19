@@ -20,15 +20,28 @@
   window.FK = KEY; window.MOB = { o: location.origin, fam: 1 };
   // أي عطل في الطريق (نت · مهلة · رد مش مفهوم) = «النت فصل» عند التطبيق — بيعيد المحاولة بنفس رقم العملية (السيرفر مابيسجلهاش مرتين)
   function netErr() { return new Error('NetworkError: Failed to fetch'); }
+  // ✔ v24.22: الطلب المجمّع اللي بيتبعت وانت خارج من التطبيق (famOpBatch) = keepalive — الموبايل بيكمّله حتى لو الصفحة اتقفلت
+  //   (لحد 64KB لكل الطلبات دي مع بعض · أكبر من كده أو اترفض → طلب عادي · كل عملية برقمها فالتكرار مابيسجلش مرتين)
+  var KA = 0;
   function post(body, cb) {
     body.api = 2; body.k = KEY;
+    var js = JSON.stringify(body), n = 0, ka = false;
+    if (body.fn === 'famOpBatch') { try { n = new Blob([js]).size; } catch (e) { n = js.length * 3; } ka = n <= 60000 && KA + n <= 60000; }
     var ac = window.AbortController ? new AbortController() : null, done = 0, tm = setTimeout(function () { if (ac) try { ac.abort(); } catch (e) {} fin(null, netErr()); }, 150000);
     function fin(j, e) { if (done) return; done = 1; clearTimeout(tm); cb(j, e); }
-    try {
-      fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ac ? ac.signal : undefined })
-        .then(function (r) { return r.text(); })
-        .then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (j && typeof j === 'object') fin(j); else fin(null, netErr()); }, function () { fin(null, netErr()); });
-    } catch (e) { fin(null, netErr()); }
+    function go(keep) {
+      var held = keep; if (held) KA += n;
+      var rel = function () { if (held) { held = false; KA = Math.max(0, KA - n); } };
+      var o = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: js, redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ac ? ac.signal : undefined };
+      if (keep) o.keepalive = true;
+      var bad = function () { rel(); if (keep && !done) { go(false); return; } fin(null, netErr()); };
+      try {
+        fetch(EXEC, o)
+          .then(function (r) { rel(); return r.text(); })
+          .then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (j && typeof j === 'object') fin(j); else fin(null, netErr()); }, bad);
+      } catch (e) { bad(); }
+    }
+    go(ka);
   }
   // المفتاح اتلغى أو مش موجود → الطريقة العادية (ومنها بتشوف رسالة «الرابط قديم»)
   function dead(msg) { try { window.top.postMessage({ wp: 1, t: 'old', msg: String(msg || '') }, location.origin); } catch (e) {} }
@@ -59,14 +72,37 @@
   Object.defineProperty(window.google.script, 'run', { get: runner });
 })();
 </script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#fcf3f5">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000"><script>/* ✔ v24.24: الشكل الغامق (زي تطبيق صاحب الحساب) أساسي — والفاتح اختيار من ⚙️ */(function(){var t="dark";try{if(localStorage.getItem("bayt.theme")==="light")t="light";}catch(e){}document.documentElement.setAttribute("data-t",t);try{document.querySelector("meta[name=theme-color]").setAttribute("content",t==="dark"?"#000000":"#fcf3f5");}catch(e){}})();</script>
 <title>مصاريف البيت</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ✔ v23.30: تطبيق البيت — دفتر بيت ناعم: ورق وردي فاتح · حبر برقوقي · وردي للأرقام · ميرمية للحاجات الحلوة */
 :root{--paper:#fcf3f5;--card:#fff;--ink:#3b1f2b;--ink2:#7a5867;--ink3:#a88a97;--line:#f3e3e8;--field:#fbf0f3;--rose:#db2777;--rose-s:#f7c6da;--rose-bg:#fde7ef;--plum:#7c3aed;--sage:#4f7f6c;--sage-bg:#e8f2ed;--tgp:#0d9488;--apri:#b45309;--apri-bg:#fdf0e3;--red:#c0264f;--sh:0 1px 0 rgba(59,31,43,.04),0 10px 28px -14px rgba(219,39,119,.28)}
-@media(prefers-color-scheme:dark){:root{--paper:#1a1216;--card:#24181e;--ink:#f7e9ef;--ink2:#c7a8b6;--ink3:#8f7381;--line:#36242d;--field:#2d1f26;--rose:#ec4899;--rose-s:#5c2a43;--rose-bg:#3a1d2c;--plum:#8b5cf6;--sage:#86c2a8;--sage-bg:#1d2e27;--tgp:#14a38b;--apri:#f0a35e;--apri-bg:#33241a;--red:#f47195;--sh:0 12px 30px -16px rgba(0,0,0,.6)}}
+@media(prefers-color-scheme:dark){:root:not([data-t]){--paper:#1a1216;--card:#24181e;--ink:#f7e9ef;--ink2:#c7a8b6;--ink3:#8f7381;--line:#36242d;--field:#2d1f26;--rose:#ec4899;--rose-s:#5c2a43;--rose-bg:#3a1d2c;--plum:#8b5cf6;--sage:#86c2a8;--sage-bg:#1d2e27;--tgp:#14a38b;--apri:#f0a35e;--apri-bg:#33241a;--red:#f47195;--sh:0 12px 30px -16px rgba(0,0,0,.6)}}
+/* ═══ ✔ v24.24: الشكل الغامق — زي تطبيق صاحب الحساب بالظبط: أسود دامس · كروت #0e0e12 بخط رفيع · وردي #ff5c9a وعليه كلام أسود · Readex Pro ═══ */
+:root[data-t=dark]{--paper:#000;--card:#0e0e12;--raise:#1d1d25;--sheet:#101015;--toast:#202029;--ink:#f5f5f7;--ink2:#8f8f9b;--ink3:#7d7d8a;--line:rgba(255,255,255,.075);--field:#16161c;--rose:#ff5c9a;--rose-s:rgba(255,92,154,.32);--rose-bg:rgba(255,92,154,.15);--plum:#a78bfa;--lav:#a78bfa;--sage:#3ddc97;--sage-bg:rgba(61,220,151,.13);--tgp:#2dd4bf;--apri:#ffc247;--apri-bg:rgba(255,194,71,.13);--red:#ff5a52;--sh:none;color-scheme:dark}
+:root[data-t=light]{color-scheme:light}
+:root[data-t=dark],:root[data-t=dark] body{background:#000}
+:root[data-t=dark] body:before{content:'';position:fixed;left:0;right:0;top:0;height:420px;z-index:-1;pointer-events:none;background:radial-gradient(110% 80% at 50% -18%,rgba(255,92,154,.24),transparent 70%)}
+:root[data-t=dark] h1,:root[data-t=dark] h2,:root[data-t=dark] h3,:root[data-t=dark] .disp,:root[data-t=dark] .ct,:root[data-t=dark] .ring .v,:root[data-t=dark] input[type=number],:root[data-t=dark] input[data-num],:root[data-t=dark] .big,:root[data-t=dark] .yr,:root[data-t=dark] .mrow .mn,:root[data-t=dark] .mrow .amt,:root[data-t=dark] .w1amt .w1n,:root[data-t=dark] .w1kg button,:root[data-t=dark] .w2bn .t,:root[data-t=dark] .w2wv,:root[data-t=dark] .lxmr span,:root[data-t=dark] .mpt b,:root[data-t=dark] .mpyay,:root[data-t=dark] .c60h .mini b,:root[data-t=dark] .c60a,:root[data-t=dark] .c66hd b{font-family:"Readex Pro",-apple-system,"SF Arabic","Noto Sans Arabic",system-ui,sans-serif;letter-spacing:-.2px}
+:root[data-t=dark] .ring .v,:root[data-t=dark] .big{font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+:root[data-t=dark] .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:none}
+:root[data-t=dark] .ic{background:var(--field);border:1px solid var(--line);border-radius:50%;box-shadow:none;color:var(--ink)}
+:root[data-t=dark] .tabs{background:var(--field);border:1px solid var(--line)}
+:root[data-t=dark] .tabs button.on{background:var(--raise);color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.25)}
+:root[data-t=dark] .btn{color:#000;font-weight:700}
+:root[data-t=dark] .btn.gh{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+:root[data-t=dark] .btn.r{background:transparent;color:var(--red)}
+:root[data-t=dark] .fab{color:#000;font-weight:700;box-shadow:0 12px 28px rgba(255,92,154,.34)}
+:root[data-t=dark] #toast .w1ub,:root[data-t=dark] .shp,:root[data-t=dark] .f58e button.y,:root[data-t=dark] .f93-st li:before{color:#000}
+:root[data-t=dark] .chip{background:var(--field);border:1px solid var(--line);color:var(--ink)}
+:root[data-t=dark] .chip.on{background:var(--rose);border-color:transparent;color:#000;font-weight:600}
+:root[data-t=dark] #md{background:var(--sheet);border-top:1px solid var(--line)}
+:root[data-t=dark] #mb{background:rgba(0,0,0,.62)}
+:root[data-t=dark] #toast{background:var(--toast);color:var(--ink);border:1px solid var(--line)}
+:root[data-t=dark] #toast.e{background:var(--red);color:#000;border-color:transparent}
+:root[data-t=dark] input,:root[data-t=dark] select,:root[data-t=dark] textarea{color:var(--ink)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Readex Pro",-apple-system,"SF Arabic","Noto Sans Arabic",system-ui,sans-serif;font-size:15px;line-height:1.55}
 body{padding:0 16px calc(96px + env(safe-area-inset-bottom))}
@@ -191,7 +227,12 @@ function FX(slot){var a=[].slice.call(arguments,1);return (FXR[slot]||[]).map(fu
 var MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],DN=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function ejs(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r?\n/g,' ').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function f(n){n=Number(n)||0;return n.toLocaleString('en-US',{maximumFractionDigits:Math.abs(n)>=100?0:2});}
+/* ✔ v24.22: الأرقام من غير Intl — نفس toLocaleString('en-US') بالظبط (اتقارن على 4 مليون رقم) بس من غير تجهيز ICU أول مرة · null = نرجع لـ toLocaleString */
+function nfJ(n,mx,mn){var s=String(n);if(s.indexOf('e')>=0||s.indexOf('n')>=0||s.indexOf('I')>=0)return null;var ng=s.charAt(0)==='-';if(ng)s=s.slice(1);var k=s.indexOf('.'),ip=k<0?s:s.slice(0,k),fp=k<0?'':s.slice(k+1);
+  if(fp.length>mx){var kp=fp.slice(0,mx);if(fp.charCodeAt(mx)>=53){var d=(ip+kp).split(''),i=d.length-1;while(i>=0&&d[i]==='9'){d[i]='0';i--;}if(i<0)d.unshift('1');else d[i]=String.fromCharCode(d[i].charCodeAt(0)+1);var a=d.join('');ip=a.slice(0,a.length-mx)||'0';kp=a.slice(a.length-mx);}fp=kp;}
+  while(fp.length>mn&&fp.charAt(fp.length-1)==='0')fp=fp.slice(0,-1);while(fp.length<mn)fp+='0';
+  return (ng?'-':'')+ip.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(fp?'.'+fp:'');}
+function f(n){n=Number(n)||0;var v=nfJ(n,Math.abs(n)>=100?0:2,0);if(v!==null)return v;return n.toLocaleString('en-US',{maximumFractionDigits:Math.abs(n)>=100?0:2});}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function pd(s){var p=String(s||'').split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
 function dayLbl(s){var d=pd(s),t=today(),y=new Date();y.setDate(y.getDate()-1);var ys=y.getFullYear()+'-'+('0'+(y.getMonth()+1)).slice(-2)+'-'+('0'+y.getDate()).slice(-2);return s===t?'النهاردة':s===ys?'امبارح':DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()];}
@@ -240,7 +281,7 @@ window.addEventListener('load',function(){withKey(function(){load();});});
 /* ✔ v24.18: طلب واحد بيسأل «فيه جديد؟» (بالرقم اللي عندك) — ومعاه تحليلات الرئيسية لو محتاجاها · السيرفر القديم: نفس الطلب القديم */
 var F118={old:0};
 /* ✔ v24.19: رقم نسخة «بيتنا» — لو السيرفر أحدث منها (رفعت نسخة جديدة) تطبيق الموبايل بيجيب الملف الجديد ويفتح نفسه بيه (مرة واحدة لكل نسخة) */
-var FAM_VER='v24.20';
+var FAM_VER='v24.24';
 function v119New(a,b){var x=String(a||'').replace(/^v/,'').split('.'),y=String(b||'').replace(/^v/,'').split('.');for(var i=0;i<Math.max(x.length,y.length);i++){var p=+x[i]||0,q=+y[i]||0;if(p!==q)return p>q;}return false;}
 function f119Ver(sv){if(window.FAMX&&C73.o&&v119New(sv,FAM_VER))c73Post({t:'fresh',v:String(sv).slice(0,24)});}
 function f118Sync(spin,cb){var old=function(){call('getFamilyState',[],cb);};if(F118.old){old();return;}
@@ -866,7 +907,7 @@ function f58CV(){if(!F58.cv)[].forEach.call(document.scripts,function(s){if(s.te
 function f58Stale(){return !!F58.sc&&S===F58.sc;}
 function f58Save(){if(F58.own!==0||!S||S.ok!==true||f58Stale())return;try{localStorage.setItem(f58Key(),JSON.stringify({v:1,cv:f58CV(),t:Date.now(),s:S}));}catch(e){}}
 function f58Clear(){try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('f58:')===0)localStorage.removeItem(k);}}catch(e){}}
-function f58Read(){try{var o=JSON.parse(localStorage.getItem(f58Key())||'null'),t=today();if(!o||o.v!==1||o.cv!==f58CV()||!o.s||o.s.ok!==true||!(Date.now()-o.t<7*86400000))return null;if((o.s.monthFrom&&t<o.s.monthFrom)||(o.s.monthTo&&t>o.s.monthTo))return null;return o.s;}catch(e){return null;}}
+function f58Read(){try{var o=JSON.parse(localStorage.getItem(f58Key())||'null'),t=today();if(!o||o.v!==1||!o.s||o.s.ok!==true||!(Date.now()-o.t<7*86400000))return null;   /* ✔ v24.21: بتفضل بعد تحديث التطبيق (لو الرسم وقع: بتتمسح وبنستنى السيرفر — f58Boot) */if((o.s.monthFrom&&t<o.s.monthFrom)||(o.s.monthTo&&t>o.s.monthTo))return null;return o.s;}catch(e){return null;}}
 function f58Own(o){F58.own=o?1:0;if(o)f58Clear();else f58Save();}   /* صاحب الحساب فاتح التطبيق = مفيش حفظ خالص */
 function f58Up(m){var e=document.getElementById('f58Up');if(!e){var hd=document.querySelector('.hd');if(!hd)return;hd.insertAdjacentHTML('beforeend','<span class="f58up" id="f58Up" role="status" aria-live="polite" hidden></span>');e=document.getElementById('f58Up');}
   e.textContent=m===1?'بيتحدّث…':m===2?'مش متحدّثة':'';e.hidden=!m;var ic=document.getElementById('hdIc');if(ic&&!window._spinReq){if(m===1)ic.style.display='inline-block';ic.style.animation=m===1?'sp .8s linear infinite':'';}}
@@ -1137,8 +1178,8 @@ function x64Resolve(j){var r=j.r||{};x64Rm(j);x64Back(j);x64Pill();
 function x64Drop(j){x64Rm(j);if(!x64MOpen())x64Back(j);x64Pill();x64Pump();}
 /* كتابات call() (السلة) — الشريط بيبان */
 var _x64Call=call;
-call=function(fn,args,cb){if(!X64.on||!x64W(fn))return _x64Call(fn,args,cb);var j={id:x64Id(),fn:fn,lbl:x64Lbl(fn),st:'run',mode:'call'};X64.q.push(j);x64Pill();
-  return _x64Call(fn,args,function(r){X64.q=X64.q.filter(function(x){return x!==j;});x64Pill();if(cb)cb(r);});};
+call=function(fn,args,cb){if(!X64.on||!x64W(fn))return _x64Call(fn,args,cb);var op=!!(window.F122OP&&F122OP[fn]&&window.f122Srv&&f122Srv()),j={id:x64Id(),fn:fn,args:args||[],lbl:x64Lbl(fn),st:'run',mode:'call',op:op?1:0,_t:Date.now()};X64.q.push(j);x64Pill();   /* ✔ v24.22: برقم عملية */
+  return _x64Call(op?'opRun':fn,op?[fn,(args||[]).concat([window.FK||'']),{op:j.id}]:args,function(r){if(!r&&j._bres){r=j._bres.r||{ok:true};j._bres=null;if(window.f122Quiet)f122Quiet(r);}X64.q=X64.q.filter(function(x){return x!==j;});x64Pill();if(r&&r.dup&&window.f122Ref)f122Ref();if(cb)cb(r);});};
 /* (X64 END) */
 /* ══════════════════════════════════════════════════════════════════════
    v23.65 · C — تطبيق البيت: «📲 رسايل الفيزا» (التأكيد عندها وهي معاها) · «🏷️ اشتريتي إيه؟» · «🔁 المتكرر» (زي بتاع حسين بالظبط)
@@ -1449,7 +1490,7 @@ function c73No(){C73.kv.pushNo=Date.now();c73Post({t:'kv',k:'pushNo',v:C73.kv.pu
 fxReg('home.afterHero',function(d){return c73CardHtml();});
 /* (C73 END) */
 /* (C74 BEGIN) ✔ v23.74: لون تاجها في الدايرة · «تحويلاتك الشهر ده» مقفولة من الأول وتتفتح بدوسة */
-document.head.insertAdjacentHTML('beforeend','<style>:root{--lav:#7c3aed}@media (prefers-color-scheme:dark){:root{--lav:#a78bfa}}.ring .v.o{color:var(--apri)}.ring .lg{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 10px;margin-top:5px;max-width:150px;font-size:11.5px;color:var(--ink2);line-height:1.55}.ring .lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.ring .lg b{color:var(--ink);font-weight:600}.ring .lg i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.ring .lg .dh{background:var(--rose)}.ring .lg .dw{background:var(--lav)}.x74h{cursor:pointer;user-select:none;-webkit-user-select:none}.x74h[aria-expanded=false]{margin-bottom:0}.x74h:focus-visible{outline:2px solid var(--rose);outline-offset:4px;border-radius:8px}.x74n{color:var(--ink3);font-weight:500;font-size:12.5px}.x74c{display:inline-block;font-style:normal;margin-inline-start:6px;transition:transform .2s ease}.x74c.o{transform:rotate(180deg)}@media (prefers-reduced-motion:reduce){.x74c{transition:none}}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>:root{--lav:#7c3aed}@media (prefers-color-scheme:dark){:root:not([data-t]){--lav:#a78bfa}}.ring .v.o{color:var(--apri)}.ring .lg{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 10px;margin-top:5px;max-width:150px;font-size:11.5px;color:var(--ink2);line-height:1.55}.ring .lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.ring .lg b{color:var(--ink);font-weight:600}.ring .lg i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.ring .lg .dh{background:var(--rose)}.ring .lg .dw{background:var(--lav)}.x74h{cursor:pointer;user-select:none;-webkit-user-select:none}.x74h[aria-expanded=false]{margin-bottom:0}.x74h:focus-visible{outline:2px solid var(--rose);outline-offset:4px;border-radius:8px}.x74n{color:var(--ink3);font-weight:500;font-size:12.5px}.x74c{display:inline-block;font-style:normal;margin-inline-start:6px;transition:transform .2s ease}.x74c.o{transform:rotate(180deg)}@media (prefers-reduced-motion:reduce){.x74c{transition:none}}</style>');
 var XOPEN=false;
 function x74Head(X,hd){var n=(X.list||[]).length;return '<div class="ct x74h" role="button" tabindex="0" aria-expanded="'+(XOPEN?'true':'false')+'" onclick="x74Tog()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();x74Tog();}"><span>↩️ تحويلاتك الشهر ده'+(n?' <span class="num x74n">('+n+')</span>':'')+'</span><small>'+(hd?hd:'')+'<i class="x74c'+(XOPEN?' o':'')+'" aria-hidden="true">▾</i></small></div>';}
 function x74Tog(){XOPEN=!XOPEN;var c=document.getElementById('xCard');if(c&&S){var t=document.createElement('div');t.innerHTML=xCardHtml(S);if(t.firstChild)c.parentNode.replaceChild(t.firstChild,c);}}
@@ -1685,4 +1726,207 @@ function f120Del(i){var P=C60.pays;if(!P||!P[i]||!i)return;P.splice(i,1);f120Dra
   var Rw=f58Row;f58Row=function(it,wd){var h=Rw(it,wd);if(it&&it.d&&Array.isArray(it.d.pays)&&it.d.pays.length>1)h=h.replace('<div class="m">','<div class="m">💳 '+esc(it.d.pays.map(function(y){return y.account+' '+f(y.amount);}).join(' + '))+' · ');return h;};
 })();
 /* (F120 END) */
+/* (F122 BEGIN) ✔ v24.22: الإرسال في الخلفية — «بيتنا»
+   · النت فصل؟ اللي مستني بيتبعت لوحده: أول ما النت يرجع · أول ما ترجعي للتطبيق · وكل 20 ثانية وانتي فاتحاه (من غير «جرّبي تاني»)
+   · خرجتي من التطبيق وفيه حاجات لسه بتتبعت → كلها بتتبعت على طول في طلب واحد بالترتيب (famOpBatch) — الموبايل بيكمّله وانتي برّه
+   · كل عملية (مصروف · فاتورة · تحويل · تعديل · مسح · السلة …) ليها رقم: لو اتبعتت مرتين مابتتسجلش مرتين
+   · التطبيق اتقفل قبل ما تتبعت؟ محفوظة على الموبايل (من غير صور) لحد ما توصل — وبتتبعت لوحدها أول ما تفتحي
+     اللي كان معاه صورة: بنسأل السيرفر «وصلت؟» الأول — لو ماوصلتش بنقولك تسجّليها تاني */
+var F122={open:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sig:'',hb:0,scanAt:0,boot:0,fsig:'',fAt:0,rt:0,kt:0,gone:[],goneAt:0};
+var F122OP={editFamilyExpense:1,deleteFamilyExpense:1,famDeleteInvoice:1,addFamilyExpense:1,undoFamily:1,requestMoney:1,cancelMoneyRequest:1,dismissFamTip:1,famShopAdd:1,famShopDel:1,famTransfer:1,famDelTransfer:1,famAddMany:1,famSmsDecide:1,famLabelBuy:1,famDismissBuy:1,famRecSave:1,famRecToggle:1,famRecDelete:1,famRecApply:1,famRecSkip:1,famBudSave:1,famBudDelete:1};
+var F122SEC=/"(pin|token|secret|password|k)"\s*:/i,F122FILE=/"fileData"\s*:\s*"[^"]/;
+function f122LS(){try{return window.localStorage||null;}catch(e){return null;}}
+function f122Pre(){return 'f122:'+f58H(window.FK||'')+':';}
+function f122Srv(){var v=String((S&&S.fv)||'').split(':')[0];return !!v&&!v119New('v24.22',v);}   /* السيرفر v24.22 أو أحدث — قبل كده: زي الأول (من غير رقم عملية للمصروف · ومن غير حفظ على الموبايل) */
+function f122Ok(){return window.FK!==undefined&&!!window.FK&&F58.own!==1&&f122Srv();}
+function f122Cp(r){if(!r||typeof r!=='object')return r;var o={};for(var k in r)o[k]=r[k];return o;}
+function f122Ref(){clearTimeout(F122.rt);F122.rt=setTimeout(function(){if(LOADING||F58.skip||f58Modal()){f122Ref();return;}load();},1200);}   /* «كانت اتسجلت» → الأرقام من السيرفر */
+/* المصروف · الفاتورة · التحويل (F58) — برقم عملية */
+var _f122A=f58Add;f58Add=function(it){if(it&&typeof it==='object'){if(!it.op)it.op=x64Id();if(!it.t)it.t=Date.now();}var R=_f122A.apply(this,arguments);f122Save();return R;};
+f58Send=function(it){it.st='wait';it.msg='';it.net=0;var att=++it.att;f58Paint(it);if(!it.op)it.op=x64Id();if(!it.t)it.t=Date.now();var srv=f122Srv();
+  var go=function(){var done=0,to=setTimeout(function(){if(done)return;done=1;f58Res(it,null,att,1);},60000);
+    call(srv?'opRun':it.fn,srv?[it.fn,[f118D(it),window.FK||''],{op:it.op}]:[f118D(it)],function(r){if(done&&!r)return;done=1;clearTimeout(to);f58Res(it,r,att);});};
+  if(it.file&&!it.d.fileData){var rd=new FileReader(),fl=it.file;rd.onload=function(){it.d.fileData=rd.result;it.d.fileName=fl.name;go();};rd.onerror=function(){f58Res(it,{ok:false,msg:'⚠️ صورة الفاتورة ماتقريتش — جرّبي تاني'},att);};rd.readAsDataURL(fl);}else go();
+  f122Save();};
+function f122Quiet(r){var t=document.getElementById('toast');if(t&&t.className==='e'&&t.style.display==='block'&&Date.now()-(t._at||0)<3000)t.style.display='none';if(r&&r.ok!==false&&!r.code)toast(r.msg||'✅ اتسجلت');}   /* الطلب الأصلي وقع بس المجمّع كان وصل: «النت فصل» بتتشال */
+var _f122R=f58Res;f58Res=function(it,r,att,tmo){if(!r&&it&&it._bres&&f58It(it.id)===it&&it.att===att){var b=it._bres.r;it._bres=null;r=b==null?{ok:true}:b;tmo=0;f122Quiet(null);}
+  var R=_f122R.call(this,it,r,att,tmo);if(r&&r.dup&&r.ok!==false)f122Ref();f122Save();return R;};
+/* «جرّبي تاني» بعد ما النت فصل: نفس الرقم — السيرفر مابيسجلهاش مرتين (مش محتاجين نتأكد الأول) */
+var _f122Rt=f58Retry;f58Retry=function(id){var it=f58It(id);if(it&&it.op&&it.st==='err'&&it.net&&f122Srv()){f58Send(it);return;}return _f122Rt.apply(this,arguments);};
+var _f122Dr=f58Drop;f58Drop=function(){var R=_f122Dr.apply(this,arguments);f122Save();return R;};
+/* التعديل · المسح · التحويل · الطلبات (X64) */
+var _f122S=x64Send;x64Send=function(){var j=_f122S.apply(this,arguments);if(j&&typeof j==='object'&&!j._t)j._t=Date.now();f122Save();return j;};
+var _f122F=x64Fail;x64Fail=function(j,e){if(j&&j._bres&&X64.run===j){var b=j._bres.r;j._bres=null;return x64Got(j,b);}var R=_f122F.apply(this,arguments);f122Save();return R;};
+var _f122G=x64Got;x64Got=function(j,r){var R=_f122G.apply(this,arguments);if(r&&r.dup&&r.ok!==false)f122Ref();f122Save();return R;};
+/* المحفوظ على الموبايل لحد ما يوصل */
+function f122Items(){var L=[];
+  F58.q.forEach(function(it){if(!it.op||!(it.st==='wait'||it.st==='ask'||it.st==='err'&&it.net))return;var d=it.d||{};
+    if(it.file||F122FILE.test(JSON.stringify(d))){L.push({k:'f',op:it.op,lbl:f58Nm(it),t:it.t||0});return;}
+    L.push({k:'a',op:it.op,kind:it.k,fn:it.fn,d:d,lb:it.lb||'',t:it.t||0});});
+  X64.q.forEach(function(j){if(j._done||!j.fn||!Array.isArray(j.args)||!F122OP[j.fn])return;if(j.mode==='call'?!(j.op&&j.st==='run'):!(j.st==='wait'||j.st==='run'||j.st==='net'))return;
+    var js=JSON.stringify(j.args);if(F122SEC.test(js)||F122FILE.test(js))return;L.push({k:'x',op:j.id,fn:j.fn,args:j.args,lbl:j.lbl||'',t:j._t||0});});
+  return L;}
+function f122Save(bye){if(!f122Ok())return;if(document.visibilityState==='hidden')bye=1;var ls=f122LS();if(!ls)return;var L;try{L=f122Items();}catch(e){return;}var k=f122Pre()+F122.open;
+  if(!L.length){if(F122.sig!==''){try{ls.removeItem(k);}catch(e){}F122.sig='';}return;}
+  var js=JSON.stringify(L),now=Date.now();if(!bye&&js===F122.sig&&now-F122.hb<5000)return;
+  try{ls.setItem(k,JSON.stringify({v:1,hb:bye?0:now,items:L}));F122.sig=js;F122.hb=now;}catch(e){}}
+window.addEventListener('pagehide',function(){f122Save(1);});
+/* فتحة جديدة: اللي اتساب من فتحة قبلها (مابقاش شغال من 12 ثانية) بيتبعت — بنفس رقمه */
+function f122Have(op){return F58.q.some(function(it){return it.op===op;})||X64.q.some(function(j){return j.id===op;});}
+function f122Nm(x){if(x.k==='a'){var d=x.d||{};if(x.kind==='xfer')return f(Number(d.amount)||0)+' لـ '+(d.to||'');if(Array.isArray(d.items))return 'فاتورة ('+d.items.length+')';return (d.notes||d.category||'')+' '+f(Number(d.amount)||0);}return x.lbl||'';}
+function f122Scan(){F122.scanAt=Date.now();if(!S||!f122Ok())return;var ls=f122LS();if(!ls)return;var pre=f122Pre(),me=pre+F122.open,now=Date.now(),ks=[],got=[];
+  try{for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k&&k.indexOf(pre)===0&&k!==me)ks.push(k);}}catch(e){return;}
+  ks.forEach(function(k){var o=null;try{o=JSON.parse(ls.getItem(k)||'null');}catch(e){}if(o&&o.hb&&now-o.hb<12000&&now-o.hb>-60000)return;try{ls.removeItem(k);}catch(e){}if(o&&Array.isArray(o.items))got=got.concat(o.items);});
+  if(got.length)f122Adopt(got);}
+function f122Adopt(L){var seen={},now=Date.now(),go=[],old=[],gone=[];L.sort(function(a,b){return ((a&&a.t)||0)-((b&&b.t)||0);});
+  L.forEach(function(x){if(!x||!x.op||seen[x.op]||f122Have(x.op))return;seen[x.op]=1;if(x.t&&now-x.t>7*864e5)return;
+    if(x.k==='f'){gone.push(x);return;}if(x.k==='a'){if(!x.fn||!x.d||typeof x.d!=='object'||!F122OP[x.fn])return;}else if(x.k==='x'){if(!x.fn||!Array.isArray(x.args)||!F122OP[x.fn])return;}else return;
+    (x.t&&now-x.t>3*864e5?old:go).push(x);});
+  if(go.length)f122Replay(go,1);
+  if(gone.length)f122Gone(gone);
+  if(old.length)setTimeout(function(){f122Old(old);},go.length?2600:300);
+  f122Save();}
+function f122Replay(L,say){var n=0;
+  L.forEach(function(x){if(f122Have(x.op))return;
+    if(x.k==='a'){var it={k:x.kind||'add',fn:x.fn,d:x.d,op:x.op,t:x.t||Date.now(),lb:x.lb||'',fm:0,id:++F58.n,att:0};it.n0=f58Cnt(it);F58.q.push(it);f58Send(it);n++;}
+    else{X64.q.push({id:x.op,fn:x.fn,args:x.args,cb:null,btn:null,lbl:x.lbl||x64Lbl(x.fn),mode:'inline',st:'wait',el:null,snap:null,mg:X64.mg,tries:0,_t:x.t||Date.now(),_rp:1});n++;}});
+  if(!n)return;x64Pill();x64Pump();try{render();}catch(e){}f122Save();
+  if(say)toast('⏳ '+(n===1?'فيه حاجة':'فيه '+n+' حاجات')+' مااتبعتتش قبل ما التطبيق يتقفل — بتتبعت دلوقتي');}
+/* أكتر من 3 أيام: نسألك الأول */
+function f122Old(L){if(f58Modal()){setTimeout(function(){f122Old(L);},3000);return;}var nm=L.map(f122Nm).filter(Boolean).slice(0,3).join(' · ');
+  ask((L.length===1?'فيه حاجة':'فيه '+L.length+' حاجات')+' اتعملت من أكتر من 3 أيام ومااتبعتتش قبل ما التطبيق يتقفل'+(nm?' ('+nm+')':'')+' — تبعتيها دلوقتي؟',function(){closeM();f122Replay(L,0);});
+  var no=function(){toast(L.length===1?'اتشالت — مااتبعتتش':'اتشالوا — مااتبعتوش');};['aqN','aqX'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',no);});}
+/* كان معاه صورة: وصلت؟ */
+function f122Gone(G){var fin=function(sn){if(!sn){F122.gone=F122.gone.concat(G);F122.goneAt=Date.now();return;}   // مفيش نت → نسأل تاني بعد شوية
+    var ok=G.filter(function(x){return !!sn[x.op];}),no=G.filter(function(x){return !sn[x.op];});
+    if(ok.length){toast('✅ '+(ok.length===1?'«'+ok[0].lbl+'» كانت وصلت واتسجلت':ok.length+' حاجات كانوا وصلوا واتسجلوا'));f122Ref();}
+    if(no.length)f122GoneSay(no);};
+  try{google.script.run.withSuccessHandler(function(r){fin(r&&r.ok!==false&&r.seen?r.seen:null);}).withFailureHandler(function(){fin(null);}).famOpSeen(G.map(function(x){return x.op;}),window.FK||'');}catch(e){fin(null);}}
+function f122GoneSay(L){if(f58Modal()){setTimeout(function(){f122GoneSay(L);},3000);return;}
+  openM('<div class="mh"><h3>⚠️ ماوصلتش</h3><button class="x" onclick="closeM()">×</button></div><div style="font-size:15px;line-height:1.7;margin-bottom:12px">'+(L.length===1?'دي كان معاها صورة فاتورة، والتطبيق اتقفل قبل ما توصل — مااتسجلتش. سجّليها تاني.':'دول كان معاهم صور فواتير، والتطبيق اتقفل قبل ما يوصلوا — مااتسجلوش. سجّليهم تاني.')+'</div><div class="card" style="margin-bottom:12px">'+L.map(function(x){return '<div style="padding:8px 2px">'+esc(x.lbl||'')+'</div>';}).join('')+'</div><button class="btn" onclick="closeM()">تمام</button>');}
+/* خرجتي من التطبيق: احفظي · وابعتي كل اللي مستني دلوقتي في طلب واحد بالترتيب */
+function f122Flush(){if(!S||!f122Ok())return;f122Save(1);var FK=window.FK||'',L=[];
+  X64.q.forEach(function(j){if(j._done||!j.fn||!Array.isArray(j.args)||!F122OP[j.fn])return;if(j.mode==='call'?!(j.op&&j.st==='run'):!(j.st==='wait'||j.st==='run'||j.st==='net'))return;L.push({fn:j.fn,args:j.args.concat([FK]),op:j.id,t:j._t||0,j:j});});
+  F58.q.forEach(function(it){if(!it.op||!(it.st==='wait'||it.st==='err'&&it.net))return;if(it.file&&!(it.d&&it.d.fileData))return;L.push({fn:it.fn,args:[it.d,FK],op:it.op,t:it.t||0,it:it});});
+  if(!L.length)return;L.forEach(function(x,i){x.i=i;});L.sort(function(a,b){return (a.t-b.t)||(a.i-b.i);});
+  var sig=L.map(function(x){return x.op;}).join(',');if(sig===F122.fsig&&Date.now()-F122.fAt<3000)return;F122.fsig=sig;F122.fAt=Date.now();
+  try{google.script.run.withSuccessHandler(function(r){f122Got(L,r);}).withFailureHandler(function(){}).famOpBatch(L.map(function(x){return {fn:x.fn,args:x.args,op:x.op};}),FK);}catch(e){}}
+function f122Got(L,r){if(!r||r.ok===false||!Array.isArray(r.batch))return;
+  if(r.state&&r.state.ok===true){S=r.state;LAST=Date.now();AN={};MS=null;FA={};}
+  var by={},n=0;r.batch.forEach(function(b){if(b&&b.op)by[b.op]=b;});
+  L.forEach(function(x){var b=by[x.op];if(!b)return;var rr=b.r;
+    if(x.it){var it=x.it;if(f58It(it.id)!==it)return;if(it.st==='wait'){it._bres={r:rr};return;}if(!(it.st==='err'&&it.net))return;
+      var r2=f122Cp(rr==null?{ok:true}:rr);if(r2.ok!==false&&!r2.code){delete r2.msg;delete r2.dup;it.lb='';n++;}_f122R(it,r2,it.att);return;}
+    var j=x.j;if(X64.q.indexOf(j)<0||j._done)return;if(j.mode==='call'||j.st==='run'){j._bres={r:rr};return;}if(!(j.st==='wait'||j.st==='net'))return;
+    if(rr&&rr.code==='CONFIRM'){j.st='ask';j.r=rr;x64Pill();if(!x64Busy(j))x64Resolve(j);return;}
+    if(rr&&rr.ok===false){j.st='err';j.r=rr;x64Pill();if(!x64Busy(j))x64Resolve(j);return;}
+    j._done=1;x64Rm(j);n++;if(!x64Busy(j)&&j.cb){try{j.cb(rr||{ok:true});}catch(e){}}});
+  try{render();refreshChips();}catch(e){}f58Save();x64Pill();x64Pump();f122Save();
+  if(n)toast('✅ '+(n===1?'اتسجلت':'اتسجلوا ('+n+')')+' — اتبعتت وانتي برّه التطبيق');}
+/* النت رجع · رجعتي للتطبيق · كل 20 ثانية: اللي «النت فصل» عليه بيتبعت تاني لوحده (بنفس رقمه) */
+function f122Kick(){if(!S||document.visibilityState==='hidden'||navigator.onLine===false)return 0;var n=0;
+  X64.q.forEach(function(j){if(j.st==='net'&&!j._done){j.st='wait';j.tries=0;n++;}});
+  if(f122Srv())F58.q.forEach(function(it){if(it.st==='err'&&it.net&&it.op){n++;f58Send(it);}});
+  if(n){x64Pill();x64Pump();}return n;}
+function f122Soon(ms){clearTimeout(F122.kt);F122.kt=setTimeout(f122Kick,ms||700);}
+window.addEventListener('online',function(){f122Soon(800);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')f122Soon(700);});
+window.addEventListener('pageshow',function(){f122Soon(700);});
+window.addEventListener('focus',function(){f122Soon(700);});
+window.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')f122Flush();},true);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')f122Flush();});
+window.addEventListener('pagehide',function(){f122Flush();},true);
+setInterval(function(){if(!S)return;f122Save();if(document.visibilityState!=='visible')return;
+  if(!F122.boot){F122.boot=1;setTimeout(f122Scan,1200);}else if(Date.now()-F122.scanAt>10000)f122Scan();
+  if(F122.gone.length&&Date.now()-F122.goneAt>30000&&navigator.onLine!==false){var G=F122.gone;F122.gone=[];f122Gone(G);}
+  if(Date.now()-(F122.kAt||0)>20000){F122.kAt=Date.now();f122Kick();}},2000);
+/* (F122 END) */
+/* (F124 BEGIN) ✔ v24.24: «🤝 اشتريتيها لحد»
+   · اشتريتي حاجة لحد (من كاش البيت أو الفيزا) → اللي عليه بيبقى «ليكي عند الناس» — مش من ميزانية البيت
+   · كلها عليه · أو جزء منها للبيت (الجزء ده مصروف عادي)
+   · كارت «🤝 ليكي عند الناس» في الرئيسية: مين عليه كام · «استلمت» · التفاصيل (وإمسحي اللي سجّلتيه غلط)
+   · بيظهر عند صاحب الحساب كمان في «ليا عند الناس» باسم «الاسم (اسمك)» — وأي حد فيكم يسجّل إنها رجعت */
+document.head.insertAdjacentHTML('beforeend','<style>'+
+  '.f124c .f124h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}.f124c .f124h b{font-size:16px}.f124c .f124h .num{font-size:20px;font-weight:700;color:var(--rose)}'+
+  '.f124r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.f124r:first-of-type{border-top:0}.f124r .t{min-width:0}.f124r .t b{display:block;font-size:15px}.f124r .t small{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+  '.f124r .a{display:flex;align-items:center;gap:8px;flex:none}.f124r .a b{font-size:16px}.f124r .a .chip{margin:0}'+
+  '.f124b{display:flex;gap:8px;margin-top:10px}.f124b .btn{margin:0;flex:1;padding:11px;font-size:14px}'+
+  '.f124lk{display:block;width:100%;text-align:right;border:1px dashed var(--rose-s);background:transparent;border-radius:14px;padding:10px 12px;margin:2px 0 12px;font-size:14px;font-weight:600;color:var(--rose);cursor:pointer}.f124lk small{display:block;font-weight:400;font-size:12px;color:var(--ink2);margin-top:2px}'+
+  '.f124m{display:flex;gap:6px;margin:0 0 12px}.f124m .chip{flex:1;text-align:center;margin:0}'+
+  '.f124sum{font-size:13px;color:var(--ink2);margin:-4px 0 12px;line-height:1.6}.f124sum b{color:var(--ink)}'+
+  '.f124it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.f124it:first-child{border-top:0}.f124it .t{min-width:0}.f124it .t small{display:block;font-size:12px;color:var(--ink2)}.f124it .a{display:flex;align-items:center;gap:6px;flex:none}'+
+  '.f124it .del{border:0;background:var(--field);color:var(--ink2);border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer}.f124it .del.on{background:var(--red);color:#fff}'+
+  '.f124pp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.f124pp .chip{margin:0}'+
+  '</style>');
+var F124={mode:'all'};
+X64L.famLend='اشتريتها لحد';X64L.famLendPay='الاستلام';X64L.famLendDel='المسح';
+if(window.F122OP){F122OP.famLend=1;F122OP.famLendPay=1;F122OP.famLendDel=1;}
+function f124L(){return (S&&S.lend&&S.lend.people)||[];}
+function f124P(key){return f124L().filter(function(x){return x.key===key;})[0];}
+function f124Accs(){return (S.accounts||[]).filter(function(a){return a.ok;}).map(function(a){return a.name;});}
+function f124Last(x){var it=(x.items||[])[0];return it?(it.what||'حاجة')+' · '+dayLbl(it.date):'';}
+/* الرئيسية: الكارت (لو فيه حد) · وزرار جنب «اطلبي فلوس» */
+fxReg('hero.end',function(){return S&&S.lend?'<button class="w2rqb" onclick="f124Open()">🤝 اشتريتيها لحد؟</button>':'';});   /* السيرفر v24.24 أو أحدث */
+fxReg('home.afterAccs',function(){var L=f124L(),open=L.filter(function(x){return x.left>0.009;});if(!L.length)return '';
+  return '<div class="card f124c"><div class="f124h"><b>🤝 ليكي عند الناس</b>'+(open.length?'<span class="num">'+f(S.lend.left)+'</span>':'')+'</div>'+
+    (open.length?open.map(function(x){return '<div class="f124r" role="button" tabindex="0" onclick="f124Show(\''+ejs(x.key)+'\')"><div class="t"><b>'+esc(x.name)+'</b><small>'+esc(f124Last(x))+'</small></div><div class="a"><b class="num">'+f(x.left)+'</b><span class="chip" role="button" tabindex="0" onclick="event.stopPropagation();f124Recv(\''+ejs(x.key)+'\')">💰 استلمت</span></div></div>';}).join(''):'<div class="mini">✓ كل اللي اشتريتيه للناس رجع</div>')+
+    '<div class="f124b"><button class="btn gh" onclick="f124Open()">＋ حاجة لحد</button>'+(L.length>open.length?'<button class="btn gh" onclick="f124All()">اللي خلّصوا ('+(L.length-open.length)+')</button>':'')+'</div></div>';});
+/* فورم المصروف: «اشتريتيها لحد؟» */
+var _f124OA=openAdd;openAdd=function(){_f124OA.apply(this,arguments);var d=document.getElementById('fDate');if(!d||!S||!S.lend||document.getElementById('f124Lk'))return;var g=d.closest('.fg');if(!g)return;
+  g.insertAdjacentHTML('beforebegin','<button type="button" class="f124lk" id="f124Lk" onclick="f124FromAdd()">🤝 اشتريتيها لحد؟<small>اللي عليه هيبقى سلفة لحد ما يرجّعها — مش من ميزانية البيت</small></button>');};
+function f124FromAdd(){if(window.C60&&C60.items&&C60.items.length){toast('سجّلي الفاتورة الأول، والحاجة اللي لحد سجّليها لوحدها',1);return;}var c=c60Cur().d;var pre={amount:Number(c.amount)>0?c.amount:'',what:c.notes||'',category:c.category||'',account:c.account||'',date:v('fDate')||today()};closeM();setTimeout(function(){f124Open(pre);},60);}
+function f124Open(pre){if(!S)return;pre=pre||{};F124.mode='all';var A=f124Accs(),ppl=[],seen={};f124L().forEach(function(x){if(!seen[x.name]&&ppl.length<8){seen[x.name]=1;ppl.push(x.name);}});
+  var cats=(S.categories||[]).map(function(c){return c.name;}),cs=pre.category&&cats.indexOf(pre.category)>-1?pre.category:'';
+  openM('<div class="mh"><h3>🤝 اشتريتيها لحد</h3><button class="x" onclick="closeM()" aria-label="إغلاق">×</button></div>'+
+    '<div class="f124sum">اللي عليه هيبقى «ليكي عند الناس» لحد ما يرجّعه — مش هيتحسب من ميزانية البيت، وهيبان عند '+esc(S.ownerLabel||'صاحب الحساب')+' كمان</div>'+
+    '<div class="fg"><label for="lnWho">لمين؟</label><input id="lnWho" maxlength="40" autocomplete="off" placeholder="مثلاً: ماما · أختي سارة" value="'+esc(pre.who||'')+'">'+(ppl.length?'<div class="f124pp">'+ppl.map(function(n){return '<span class="chip" role="button" tabindex="0" onclick="document.getElementById(\'lnWho\').value=\''+ejs(n)+'\'">'+esc(n)+'</span>';}).join('')+'</div>':'')+'</div>'+
+    '<div class="fg"><label for="lnWhat">اشتريتي إيه؟</label><input id="lnWhat" maxlength="120" autocomplete="off" placeholder="مثلاً: جاكت · دوا · هدية" value="'+esc(pre.what||'')+'"></div>'+
+    '<div class="fg"><label for="lnAmt">دفعتي كام؟</label><input id="lnAmt" type="text" data-num="1" inputmode="decimal" autocomplete="off" placeholder="0" value="'+esc(pre.amount||'')+'" oninput="f124Calc()"></div>'+
+    '<div class="f124m" id="lnMode"><span class="chip on" role="button" tabindex="0" data-m="all" onclick="f124Mode(this)">كلها عليه</span><span class="chip" role="button" tabindex="0" data-m="part" onclick="f124Mode(this)">جزء منها للبيت</span></div>'+
+    '<div id="lnPart" hidden><div class="fg"><label for="lnFor">عليه كام؟</label><input id="lnFor" type="text" data-num="1" inputmode="decimal" autocomplete="off" placeholder="0" oninput="f124Calc()"></div>'+(cats.length?pickChips('lnCat',cats,cs,'فئة نصيب البيت'):'')+'</div>'+
+    '<div class="f124sum" id="lnSum"></div>'+
+    (A.length>1?pickChips('lnAcc',A,A.indexOf(pre.account)>-1?pre.account:A[0],'دفعتي من'):'<input type="hidden" id="lnAcc" value="'+esc(A[0]||'')+'">')+
+    '<div class="fg"><label for="lnDate">التاريخ</label><input type="date" id="lnDate" value="'+esc(pre.date||today())+'" max="'+today()+'"></div>'+
+    '<button class="btn" onclick="f124Save(this)">سجّلي</button>');
+  f124Calc();var w=document.getElementById(pre.who?'lnAmt':'lnWho');if(w&&!pre.who)try{w.focus({preventScroll:true});}catch(e){}}
+function f124Mode(el){F124.mode=el.getAttribute('data-m');[].forEach.call(el.parentNode.children,function(c){c.classList.toggle('on',c===el);});var p=document.getElementById('lnPart');if(p)p.hidden=F124.mode!=='part';f124Calc();}
+function f124Calc(){var s=document.getElementById('lnSum');if(!s)return;var a=Number(v('lnAmt'))||0,fr=F124.mode==='part'?(Number(v('lnFor'))||0):a,h=Math.round((a-fr)*100)/100;
+  if(!(a>0)){s.innerHTML='';return;}
+  if(F124.mode!=='part'){s.innerHTML='عليه <b class="num">'+f(a)+'</b> — كلها سلفة';return;}
+  s.innerHTML=fr>0&&h>0.009?'عليه <b class="num">'+f(fr)+'</b> · والبيت <b class="num">'+f(h)+'</b> (من الميزانية)':fr>a?'⚠️ اللي عليه أكبر من اللي دفعتيه':'اكتبي عليه كام';}
+function f124Save(btn){var who=v('lnWho').trim(),a=Number(v('lnAmt'))||0,part=F124.mode==='part',fr=part?(Number(v('lnFor'))||0):a;
+  if(!who){toast('اكتبي لمين',1);document.getElementById('lnWho').focus();return;}if(/[()]/.test(who)){toast('الاسم من غير أقواس',1);return;}
+  if(!(a>0)){toast('اكتبي المبلغ',1);return;}
+  if(part){if(!(fr>0)){toast('اكتبي عليه كام',1);return;}if(fr>=a){toast('اللي عليه لازم يبقى أقل من اللي دفعتيه — أو اختاري «كلها عليه»',1);return;}if(!v('lnCat')){toast('اختاري فئة نصيب البيت',1);return;}}
+  var d={who:who,amount:String(a),what:v('lnWhat').trim(),account:v('lnAcc'),date:v('lnDate')||today()};if(part){d.forAmt=String(fr);d.category=v('lnCat');}
+  guard(btn,'famLend',[d],function(){closeM();render();});}
+/* استلمت */
+function f124Recv(key){var x=f124P(key);if(!x)return;var A=f124Accs();
+  openM('<div class="mh"><h3>💰 استلمتي من '+esc(x.name)+'</h3><button class="x" onclick="closeM()" aria-label="إغلاق">×</button></div>'+
+    '<div class="f124sum">عليه <b class="num">'+f(x.left)+'</b>'+(x.paid>0.009?' · رجّع قبل كده '+f(x.paid):'')+'</div>'+
+    '<div class="fg"><label for="lnPay">استلمتي كام؟</label><input id="lnPay" type="text" data-num="1" inputmode="decimal" autocomplete="off" value="'+esc(String(x.left))+'"></div>'+
+    (A.length>1?pickChips('lnPAcc',A,A[0],'دخلت على'):'<input type="hidden" id="lnPAcc" value="'+esc(A[0]||'')+'">')+
+    '<div class="fg"><label for="lnPDate">التاريخ</label><input type="date" id="lnPDate" value="'+today()+'" max="'+today()+'"></div>'+
+    '<button class="btn" onclick="f124PaySave(this,\''+ejs(key)+'\')">استلمت</button>');}
+function f124PaySave(btn,key){var x=f124P(key),a=Number(v('lnPay'))||0;if(!(a>0)){toast('اكتبي المبلغ',1);return;}if(x&&a>x.left+0.009){toast('ده أكتر من اللي عليه ('+f(x.left)+')',1);return;}
+  guard(btn,'famLendPay',[{who:key,amount:String(a),account:v('lnPAcc'),date:v('lnPDate')||today()}],function(){closeM();render();});}
+/* التفاصيل */
+function f124Show(key){var x=f124P(key);if(!x)return;var own=S.ownerLabel||'صاحب الحساب',del=function(it){return it.mine?'<button class="del" onclick="f124Del(this,'+it.row+',\''+ejs(it.sig)+'\')">مسح</button>':'<small>من عند '+esc(own)+'</small>';};
+  openM('<div class="mh"><h3>🤝 '+esc(x.name)+'</h3><button class="x" onclick="closeM()" aria-label="إغلاق">×</button></div>'+
+    '<div class="f124sum">'+(x.left>0.009?'عليه <b class="num">'+f(x.left)+'</b> من '+f(x.total):'✓ رجّع كل اللي عليه ('+f(x.total)+')')+'</div>'+
+    '<div class="card"><b>اشتريتيله</b>'+(x.items||[]).map(function(it){return '<div class="f124it"><div class="t">'+esc(it.what||'حاجة')+'<small>'+esc(dayLbl(it.date))+' · '+esc(it.acc||'')+'</small></div><div class="a"><b class="num">'+f(it.amount)+'</b>'+del(it)+'</div></div>';}).join('')+'</div>'+
+    ((x.pays||[]).length?'<div class="card"><b>رجّع</b>'+x.pays.map(function(it){return '<div class="f124it"><div class="t">'+esc(dayLbl(it.date))+'<small>'+esc(it.acc||'')+'</small></div><div class="a"><b class="num">'+f(it.amount)+'</b>'+del(it)+'</div></div>';}).join('')+'</div>':'')+
+    '<div class="f124b">'+(x.left>0.009?'<button class="btn" onclick="f124Recv(\''+ejs(key)+'\')">💰 استلمت</button>':'')+'<button class="btn gh" onclick="f124Open({who:\''+ejs(x.name)+'\'})">＋ حاجة تانية ليه</button></div>');}
+function f124Del(btn,row,sig){if(!btn._c){btn._c=1;btn.textContent='متأكدة؟';btn.classList.add('on');setTimeout(function(){if(document.body.contains(btn)&&!btn._l){btn._c=0;btn.textContent='مسح';btn.classList.remove('on');}},3000);return;}
+  guard(btn,'famLendDel',[{row:row,sig:sig}],function(){closeM();render();});}
+function f124All(){var L=f124L().filter(function(x){return !(x.left>0.009);});openM('<div class="mh"><h3>🤝 اللي خلّصوا</h3><button class="x" onclick="closeM()" aria-label="إغلاق">×</button></div><div class="card">'+L.map(function(x){return '<div class="f124r" role="button" tabindex="0" onclick="f124Show(\''+ejs(x.key)+'\')"><div class="t"><b>'+esc(x.name)+'</b><small>'+esc(f124Last(x))+'</small></div><div class="a"><b class="num">'+f(x.total)+'</b></div></div>';}).join('')+'</div>');}
+/* 🎨 المظهر (⚙️): غامق (أساسي) · فاتح — بيتحفظ على الموبايل ده · وصفحة الموبايل اللي حوالين التطبيق بتمشي معاه */
+function f124ThemeGet(){return document.documentElement.getAttribute('data-t')==='light'?'light':'dark';}
+function f124ThemeApply(t){var c=t==='dark'?'#000000':'#fcf3f5';document.documentElement.setAttribute('data-t',t);try{document.querySelector('meta[name=theme-color]').setAttribute('content',c);}catch(e){}
+  try{if(window.parent&&window.parent!==window){var pd=window.parent.document;pd.documentElement.setAttribute('data-t',t);var m=pd.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c);}}catch(e){}}
+function f124Theme(t){t=t==='light'?'light':'dark';try{localStorage.setItem('bayt.theme',t);}catch(e){}f124ThemeApply(t);try{render();}catch(e){}var w=document.getElementById('f124Th');if(w)[].forEach.call(w.children,function(c){c.classList.toggle('on',c.getAttribute('data-v')===t);});}
+f124ThemeApply(f124ThemeGet());
+var _f124W86=w86Open;w86Open=function(){_f124W86.apply(this,arguments);var mh=document.querySelector('#md .mh');if(!mh||document.getElementById('f124Th'))return;var t=f124ThemeGet();
+  mh.insertAdjacentHTML('afterend','<div class="card"><div class="ct">🎨 المظهر</div><div class="f124m" id="f124Th"><span class="chip'+(t==='dark'?' on':'')+'" role="button" tabindex="0" data-v="dark" onclick="f124Theme(\'dark\')">🌙 غامق</span><span class="chip'+(t==='light'?' on':'')+'" role="button" tabindex="0" data-v="light" onclick="f124Theme(\'light\')">☀️ فاتح</span></div><div class="mini">الاختيار بيتحفظ على الموبايل ده</div></div>');};
+/* (F124 END) */
 </script></body></html>
