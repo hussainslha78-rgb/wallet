@@ -281,7 +281,7 @@ window.addEventListener('load',function(){withKey(function(){load();});});
 /* ✔ v24.18: طلب واحد بيسأل «فيه جديد؟» (بالرقم اللي عندك) — ومعاه تحليلات الرئيسية لو محتاجاها · السيرفر القديم: نفس الطلب القديم */
 var F118={old:0};
 /* ✔ v24.19: رقم نسخة «بيتنا» — لو السيرفر أحدث منها (رفعت نسخة جديدة) تطبيق الموبايل بيجيب الملف الجديد ويفتح نفسه بيه (مرة واحدة لكل نسخة) */
-var FAM_VER='v24.24';
+var FAM_VER='v24.26';
 function v119New(a,b){var x=String(a||'').replace(/^v/,'').split('.'),y=String(b||'').replace(/^v/,'').split('.');for(var i=0;i<Math.max(x.length,y.length);i++){var p=+x[i]||0,q=+y[i]||0;if(p!==q)return p>q;}return false;}
 function f119Ver(sv){if(window.FAMX&&C73.o&&v119New(sv,FAM_VER))c73Post({t:'fresh',v:String(sv).slice(0,24)});}
 function f118Sync(spin,cb){var old=function(){call('getFamilyState',[],cb);};if(F118.old){old();return;}
