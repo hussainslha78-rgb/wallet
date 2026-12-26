@@ -27,7 +27,7 @@
     body.api = 2; body.k = KEY;
     var js = JSON.stringify(body), n = 0, ka = false;
     if (body.fn === 'famOpBatch') { try { n = new Blob([js]).size; } catch (e) { n = js.length * 3; } ka = n <= 60000 && KA + n <= 60000; }
-    var ac = window.AbortController ? new AbortController() : null, done = 0, tm = setTimeout(function () { if (ac) try { ac.abort(); } catch (e) {} fin(null, netErr()); }, 150000);
+    var ac = window.AbortController ? new AbortController() : null, done = 0, sure = 0, tm = setTimeout(function () { if (ac) try { ac.abort(); } catch (e) {} fin(null, netErr()); }, 150000);
     function fin(j, e) { if (done) return; done = 1; clearTimeout(tm); cb(j, e); }
     function go(keep) {
       var held = keep; if (held) KA += n;
@@ -38,13 +38,13 @@
       try {
         fetch(EXEC, o)
           .then(function (r) { rel(); return r.text(); })
-          .then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (j && typeof j === 'object') fin(j); else fin(null, netErr()); }, bad);
+          .then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (j && typeof j === 'object') { if (!j.ok && !sure && /^(KEY)$/.test(j.code)) { sure = 1; setTimeout(function () { go(false); }, 1500); } else fin(j); } else fin(null, netErr()); }, bad);   // ✔ v24.51: جوجل ساعات بيقع لحظة
       } catch (e) { bad(); }
     }
     go(ka);
   }
   // المفتاح اتلغى أو مش موجود → الطريقة العادية (ومنها بتشوف رسالة «الرابط قديم»)
-  function dead(msg) { try { window.top.postMessage({ wp: 1, t: 'old', msg: String(msg || '') }, location.origin); } catch (e) {} }
+  function dead(msg) { try { window.top.postMessage({ wp: 1, t: 'old', c: 'KEY', msg: String(msg || '') }, location.origin); } catch (e) {} }
   function send(fn, args, ok0, fail0) {
     var ok = function (r) { setTimeout(function () { if (ok0) ok0(r); }, 0); }, fail = function (e) { setTimeout(function () { if (fail0) fail0(e); }, 0); };
     if (!KEY) { dead('الرابط مش موجود على الموبايل ده — افتحي الرابط اللي اتبعتلك'); fail(new Error('الرابط مش موجود')); return; }
@@ -379,7 +379,7 @@ window.addEventListener('load',function(){withKey(function(){load();});});
 /* ✔ v24.18: طلب واحد بيسأل «فيه جديد؟» (بالرقم اللي عندك) — ومعاه تحليلات الرئيسية لو محتاجاها · السيرفر القديم: نفس الطلب القديم */
 var F118={old:0};
 /* ✔ v24.19: رقم نسخة «بيتنا» — لو السيرفر أحدث منها (رفعت نسخة جديدة) تطبيق الموبايل بيجيب الملف الجديد ويفتح نفسه بيه (مرة واحدة لكل نسخة) */
-var FAM_VER='v24.49';
+var FAM_VER='v24.51';
 function v119New(a,b){var x=String(a||'').replace(/^v/,'').split('.'),y=String(b||'').replace(/^v/,'').split('.');for(var i=0;i<Math.max(x.length,y.length);i++){var p=+x[i]||0,q=+y[i]||0;if(p!==q)return p>q;}return false;}
 function f119Ver(sv){if(window.FAMX&&C73.o&&v119New(sv,FAM_VER))c73Post({t:'fresh',v:String(sv).slice(0,24)});}
 function f118Sync(spin,cb){var old=function(){call('getFamilyState',[],cb);};if(F118.old){old();return;}
@@ -1588,7 +1588,7 @@ window.addEventListener('message',function(e){if(!C73.o||e.origin!==C73.o||e.sou
  else if(d.t==='unsub'){var ep=String(d.ep||C73.st.ep||'');C73.st.ep='';if(ep)call('famPushOff',[ep],function(){render();});}
 });
 /* window.MOB بيتضاف في آخر الصفحة (بعد السكربت ده) — فبنستنى الصفحة تخلص */
-function c73Hello(){C73.o=(window.MOB&&window.MOB.o)||'';c73Post({t:'hello',app:'wife'});}
+function c73Hello(){C73.o=(window.MOB&&window.MOB.o)||'';c73Post({t:'hello',app:'wife',sw:1});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',c73Hello);else setTimeout(c73Hello,0);
 
 function c73After(){if(!C73.on||!S)return;
@@ -1622,21 +1622,36 @@ setInterval(function(){bk78Post(0);},300);
 /* (W86 BEGIN) ✔ v23.86: إعدادات «بيتنا» (⚙️) — سرعة التطبيق · الإشعارات · ميزانية البيت والمرحّل + السحب لتحت للتحديث */
 
 function w86Now(){return (window.performance&&performance.now)?performance.now():Date.now();}
-var W86={shown:null,cache:0,ls:null,ms:null,sh:0,fb:0,boot:0};
+var W86={shown:null,cache:0,ls:null,ms:null,sh:0,fb:0,boot:0,fs:null,at:Date.now(),tch:0};
 /* قياس: الأرقام ظهرت بعد قد إيه من فتح الصفحة (ومن الموبايل ولا من النت) · وآخر تحديث من النت أخد قد إيه */
 
-window.addEventListener('message',function(e){if(!C73.o||e.origin!==C73.o||e.source!==window.top||!e.data||e.data.wp!==1)return;var d=e.data;if(d.t==='boot'){W86.boot=1;W86.sh=+d.sh||0;W86.fb=d.fb?1:0;}});
+window.addEventListener('message',function(e){if(!C73.o||e.origin!==C73.o||e.source!==window.top||!e.data||e.data.wp!==1)return;var d=e.data;if(d.t==='boot'){W86.boot=1;W86.sh=+d.sh||0;W86.fb=d.fb?1:0;W86.fs=d.fs||null;}else if(d.t==='fs'){W86.fs=d.fs||null;w86FsUp();}else if(d.t==='swap')w86Swap(+d.away||0);});
 function w86Sec(n){return n===null||n===undefined||isNaN(n)?'—':'<span class="num">'+(Math.max(0.1,Math.round(n/100)/10)).toFixed(1)+'</span> ث';}
 function w86Mode(){if(window.FAMX)return{fast:1,t:'\ue1b4 فتح سريع',n:'التطبيق بيتفتح من الموبايل نفسه، والأرقام بس اللي بتيجي من النت.'};
   var who=esc((S&&S.ownerLabel)||'صاحب التطبيق');
-  return{fast:0,t:'طريقة عادية',n:!C73.on?'التطبيق مفتوح من رابط جوجل مباشرة. افتحيه من أيقونة «بيتنا» بتاعة صفحة الموبايل علشان يفتح على طول.':W86.sh<2?'صفحة الموبايل نسختها قديمة — محتاجة تتحدّث من عند '+who+'.':W86.fb?'ملف التطبيق السريع مش موجود على صفحة الموبايل — محتاج يترفع من عند '+who+'.':'الفتح السريع مش شغال على الموبايل ده. افتحي الرابط اللي اتبعتلك مرة تانية، ولو فضل كده قولي لـ'+who+'.'};}
+  return{fast:0,t:'طريقة عادية',n:!C73.on?'التطبيق مفتوح من رابط جوجل مباشرة. افتحيه من أيقونة «بيتنا» بتاعة صفحة الموبايل علشان يفتح على طول.':W86.sh<2?'صفحة الموبايل نسختها قديمة — محتاجة تتحدّث من عند '+who+'.':W86.fb?'الموبايل بيجهّز نسخة جديدة في الخلفية، وبعدها هيرجع يفتح بسرعة لوحده.':'الفتح السريع مش شغال على الموبايل ده. افتحي الرابط اللي اتبعتلك مرة تانية، ولو فضل كده قولي لـ'+who+'.'};}
+/* ✔ v24.51: النسخة المحفوظة على الموبايل — رقمها · آخر تحديث فشل ليه وإمتى · «جرّبي تاني» */
+var W86W={net:'النت كان فاصل.',srv:'السيرفر ماردّش.',ghErr:'السيرفر ماردّش.',save:'مساحة الموبايل مليانة.',crash:'النسخة الجديدة مافتحتش، فرجعنا للي قبلها.',nosw:'الموبايل ماقدرش يفتح من النسخة المحفوظة.',KEY:'الرابط اتغيّر.',srvDoor:'ملفات .gs قديمة.',srvOld:'FamilyApp.html لسه قديم.',srvBad:'FamilyApp.html ناقص.'};
+function w86T(ms){var d=new Date(+ms||0),n=new Date(),h=d.getHours(),m=d.getMinutes(),t=(h%12||12)+':'+(m<10?'0':'')+m+(h<12?' ص':' م');return (d.toDateString()===n.toDateString()?'النهارده ':d.getDate()+'/'+(d.getMonth()+1)+' ')+t;}
+function w86FsH(){var q=W86.fs,f=q&&q.f,on=!!window.FAMX,h='',who=esc((S&&S.ownerLabel)||'صاحب التطبيق');if(!C73.on||W86.sh<3||!q)return '';
+  if(q.v)h+='<div class="w86r"><span>النسخة على الموبايل</span><b>'+esc(q.v)+(q.at?' · '+w86T(q.at):'')+'</b></div>';
+  if(f||q.gone){var c=q.gone?q.gone.c:f.s,own=/^srv(Door|Old|Bad)$/.test(c);h+='<div class="w86n">'+(on?'آخر تحديث للشاشة مانجحش':'السبب')+' ('+w86T((q.gone||f).at)+'): '+(W86W[c]||'حصل عطل غير متوقع.')+(own?' قولي لـ'+who+'.':on?' التطبيق شغال عادي.':'')+'</div>';}
+  if(q.busy)h+='<button class="btn gh" disabled>بيجيب النسخة…</button>';
+  else if(on&&q.ready)h+='<button class="btn" onclick="c73Post({t:\'swapOk\'})">افتحي النسخة '+esc(q.v)+' دلوقتي</button>';
+  else if(!q.gone&&(!on||f))h+='<button class="btn" onclick="this.disabled=true;c73Post({t:\'retry\'})">'+(on?'جرّبي تاني':'جرّبي الفتح السريع تاني')+'</button>';
+  return h;}
+function w86FsUp(){var e=document.getElementById('w86F');if(e)e.innerHTML=w86FsH();}
+['pointerdown','touchstart','keydown'].forEach(function(v){document.addEventListener(v,function(){W86.tch=1;},{capture:true,passive:true});});
+/* نسخة جديدة جاهزة: لسه فاتحة ومالمستيش حاجة · أو مقفول والرمز فاضي · أو راجعة بعد 10 دقايق — ومفيش حاجة مفتوحة ولا بتتبعت */
+function w86Swap(away){var m=document.getElementById('mb');try{if((m&&m.classList.contains('on'))||F58.q.length||X64.q.length)return;}catch(e){return;}if(!window.FAMX)for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('f122:')===0)return;}
+  if(K146.on?(!K146.pin&&!K146.busy&&!K146.ck):(TAB==='h'&&(away>=6e5||(!W86.tch&&Date.now()-W86.at<9000))))c73Post({t:'swapOk'});}
 function w86Open_1(){var m=w86Mode(),d=S||{},s=C73.st||{};
   var h2='<div class="mh"><h3>الإعدادات</h3><button class="x" onclick="closeM()" aria-label="إغلاق">×</button></div>';
   var pn=!C73.on?'بتشتغل من تطبيق الموبايل بس':s.perm==='granted'&&s.ep?'\ue226 مفعّلة':s.perm==='denied'?'مقفولة من إعدادات الموبايل':(!s.perm||s.perm==='unsupported')?'محتاجة التطبيق يتضاف للشاشة الرئيسية':'مش مفعّلة';
   h2+='<div class="card"><div class="ct">\ue059 الإشعارات</div><div class="w86r f"><span>الحالة</span><b>'+pn+'</b></div>'+(C73.on&&s.perm&&s.perm!=='unsupported'&&s.perm!=='denied'&&!(s.perm==='granted'&&s.ep)?'<button class="btn" onclick="closeM();c73Enable(this)">فعّلي الإشعارات</button>':'')+'</div>';
   if(d.budget>0||d.budgetBase>0)h2+='<div class="card"><div class="ct">\ue097 ميزانية البيت</div><div class="w86r f"><span>ميزانية الشهر</span><b class="num">'+f(d.budgetBase!=null?d.budgetBase:d.budget)+'</b></div>'+
     (d.roll?'<div class="w86r"><span>'+(d.carry<0?'مخصوم (زيادة الشهور اللي فاتت)':'مرحّل من الشهور اللي فاتت')+'</span><b class="num">'+(d.carry<0?'−':'+')+f(Math.abs(d.carry))+'</b></div><div class="w86r"><span>المتاح الشهر ده</span><b class="num">'+f(d.budget)+'</b></div><div class="w86n">الباقي من كل شهر بيتضاف للشهر اللي بعده، ولو اتصرف زيادة بتتخصم منه.</div>':'<div class="w86n">الميزانية بتبدأ من الأول كل شهر.</div>')+'</div>';
-  h2+='<details class="card w86sp"><summary>\ue1b4 سرعة التطبيق</summary><div class="w86r f"><span>طريقة الفتح</span><b>'+m.t+'</b></div><div class="w86n">'+m.n+'</div>'+
+  h2+='<details class="card w86sp"><summary>\ue1b4 سرعة التطبيق</summary><div class="w86r f"><span>طريقة الفتح</span><b>'+m.t+'</b></div><div class="w86n">'+m.n+'</div><div id="w86F">'+w86FsH()+'</div>'+
     '<div class="w86r"><span>الأرقام ظهرت بعد</span><b>'+w86Sec(W86.shown)+(W86.shown===null?'':W86.cache?' · من الموبايل':' · من النت')+'</b></div>'+
     '<div class="w86r"><span>آخر تحديث من النت أخد</span><b>'+w86Sec(W86.ms)+'</b></div><div id="w86T"></div><button class="btn gh" onclick="w86Test(this)">قيسي السرعة دلوقتي</button></details>';
   h2+='<div class="w86n" style="text-align:center;margin-top:10px">نسخة التطبيق '+esc(d.ver||'')+'</div>';openM(h2);
